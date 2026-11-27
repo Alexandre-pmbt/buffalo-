@@ -99,6 +99,9 @@ svg.plan{width:100%;height:auto;display:block;touch-action:manipulation}
 .scen-lbl{fill:var(--muted);font-family:var(--body);font-weight:700;font-size:30px;letter-spacing:.08em;text-transform:uppercase}
 .scen-lbl.sm{font-size:22px}
 .stool{fill:var(--chair);stroke:var(--line);stroke-width:2}
+.join{stroke:var(--red);stroke-width:26;stroke-linecap:round;opacity:.55;pointer-events:none}
+.join.sel{stroke:var(--green)}.join.soon{stroke:var(--amber)}
+.jlbl{font-family:var(--display);font-size:34px;fill:var(--cream);text-anchor:middle;paint-order:stroke;stroke:var(--bg);stroke-width:9px;pointer-events:none}
 .seam{stroke:var(--line);stroke-width:3;stroke-dasharray:6 6;pointer-events:none}
 .tbl{cursor:pointer}
 .tbl .top{fill:var(--tabletop);stroke:var(--chair);stroke-width:4}
@@ -360,7 +363,19 @@ function extOf(r){ // tables de 4 à passer en 6 pour cette réservation
   for (const n of tb) { if (miss <= 0) break; if (canExt(n)) { out.push(n); miss -= 2; } }
   return miss <= 0 ? out : (out.length ? out : []);
 }
-const tlabelX = r => { const ex = extOf(r); return (r.tables || []).length ? r.tables.map(n => "T" + n + (ex.includes(n) ? " en 6" : "")).join(" + ") : "à placer"; };
+const tlabelX = r => { const ex = extOf(r), tb = r.tables || []; return tb.length ? tb.map(n => "T" + n + (ex.includes(n) ? " en 6" : "")).join(" + ") + (tb.length > 1 ? " collées" : "") : "à placer"; };
+const totalSeats = r => seatsOf(r.tables || []) + 2 * extOf(r).length;
+// Trait qui relie sur le plan les tables collées d'une même réservation
+function joinSvg(list, cls){
+  const ts = list.map(n => TBY[n]).filter(t => t && t.z === S.zone).sort((a,b) => a.n - b.n); if (ts.length < 2) return "";
+  let g = ""; for (let i = 1; i < ts.length; i++) g += `<line class="join ${cls}" x1="${ts[i-1].x}" y1="${ts[i-1].y}" x2="${ts[i].x}" y2="${ts[i].y}"/>`;
+  return g;
+}
+function joinLbl(list, seats){
+  const ts = list.map(n => TBY[n]).filter(t => t && t.z === S.zone); if (ts.length < 2) return "";
+  const x = ts.reduce((a,t) => a + t.x, 0) / ts.length, y = Math.min(...ts.map(t => t.y)) - 78;
+  return `<text class="jlbl" x="${x}" y="${y}">Table de ${seats}</text>`;
+}
 const tlabel = list => list.length ? list.map(n => "T" + n).join(" + ") : "à placer";
 
 /* ===================== État ===================== */
@@ -427,7 +442,9 @@ function renderPlan(){
   const sc = SCENE[S.zone];
   const pickIv = S.picking ? interval(S.draft) : null;
   const busy = pickIv ? busyFor(pickIv, S.draft.id) : null;
-  let tables = "";
+  let tables = "", joins = "", jl = "";
+  if (S.picking) { joins = joinSvg(S.draft.tables, "sel"); jl = joinLbl(S.draft.tables, totalSeats(S.draft)); }
+  else { const seen = new Set(); for (const t of TABLES.filter(t => t.z === S.zone)) { const st = tableState(t.n); if (st.r && (st.r.tables || []).length > 1 && !seen.has(st.r.id)) { seen.add(st.r.id); joins += joinSvg(st.r.tables, st.cls === "soon" ? "soon" : ""); jl += joinLbl(st.r.tables, Math.max(totalSeats(st.r), 0)); } } }
   for (const t of TABLES.filter(t => t.z === S.zone)) {
     let cls = "", label = "", ext = false;
     if (S.picking) {
@@ -443,7 +460,7 @@ function renderPlan(){
     }
     tables += drawTable(t, cls, label, ext);
   }
-  $("#planWrap").innerHTML = `<svg class="plan" viewBox="${sc.vb}" role="img" aria-label="Plan ${S.zone === "rdc" ? "RDC" : "R+1"}">${sc.svg}${tables}</svg>`;
+  $("#planWrap").innerHTML = `<svg class="plan" viewBox="${sc.vb}" role="img" aria-label="Plan ${S.zone === "rdc" ? "RDC" : "R+1"}">${sc.svg}${joins}${tables}${jl}</svg>`;
   $("#planWrap").querySelectorAll(".tbl").forEach(el => {
     const go = () => onTable(+el.dataset.n);
     el.addEventListener("click", go);
@@ -457,6 +474,7 @@ function onTable(n){
     if (busy.has(n)) { const r = busy.get(n); toast(`T${n} est prise par ${r.name} (${r.time})`); return; }
     const i = S.draft.tables.indexOf(n);
     if (i >= 0) S.draft.tables.splice(i, 1); else S.draft.tables.push(n);
+    const sum = seatsOf(S.draft.tables); if (S.draft.autoCov && sum) { S.draft.covers = sum; const fc = $("#f-covers"); if (fc) fc.value = sum; }
     renderPlan(); renderPickbar(); return;
   }
   S.mode = "table"; S.tableN = n; renderAll();
@@ -563,7 +581,7 @@ function renderSide(){
         <dt>Date</dt><dd style="text-transform:capitalize">${dayLabel(r.date)}</dd>
         <dt>Horaire</dt><dd>${esc(r.time)} → ${fromMin(b)}${cdBadge(r)}</dd>
         <dt>Couverts</dt><dd>${r.covers} personnes</dd>
-        <dt>Tables</dt><dd>${tlabelX(r)}${seats ? ` · ${seats + 2 * extOf(r).length} places` : ""}${seats && maxSeatsOf(r.tables) < r.covers ? ' <span class="pill noshow">trop petit</span>' : ""}${extOf(r).length ? `<div class="muted" style="font-size:13px">Ajouter 2 chaises en bout de table ${extOf(r).map(n => "T" + n).join(", ")}.</div>` : ""}</dd>
+        <dt>Tables</dt><dd>${tlabelX(r)}${seats ? ` · ${(r.tables || []).length > 1 ? "table de " : ""}${seats + 2 * extOf(r).length} places` : ""}${seats && maxSeatsOf(r.tables) < r.covers ? ' <span class="pill noshow">trop petit</span>' : ""}${extOf(r).length ? `<div class="muted" style="font-size:13px">Ajouter 2 chaises en bout de table ${extOf(r).map(n => "T" + n).join(", ")}.</div>` : ""}</dd>
         <dt>Téléphone</dt><dd>${r.phone ? `<span id="ph">${esc(r.phone)}</span><button class="copy" id="cp">copier</button>` : "—"}</dd>
         ${r.email ? `<dt>E-mail</dt><dd>${esc(r.email)}</dd>` : ""}
         ${(r.sms || []).length ? `<dt>SMS</dt><dd>${r.sms.map(m => `${{confirmation:"Confirmation",demande:"Demande reçue",refus:"Refus",annulation:"Annulation",rappel:"Rappel"}[m.kind] || m.kind} : ${{envoye:"envoyé",simule:"simulé (pas encore de compte SMS)",echec:"échec" + (m.error ? " (" + esc(m.error) + ")" : ""),a_envoyer:"en attente",envoi:"en cours"}[m.status] || m.status} à ${new Date(m.at).toLocaleTimeString("fr-FR", { hour:"2-digit", minute:"2-digit", timeZone:"Pacific/Noumea" })}`).join("<br>")}</dd>` : ""}
@@ -594,10 +612,12 @@ function renderSide(){
       <div class="muted">${t.a} · ${t.s} places${t.haute ? " · table haute (mange-debout)" : ""}${t.k === "d" ? " · carrée" : t.k === "o" ? " · ronde" : ""}</div>
       <div class="msg info">À ${S.time} : ${st.r ? `${st.cls === "in" ? "occupée par" : st.cls === "soon" ? "attendue à " + esc(st.r.time) + " pour" : "réservée pour"} <b>${esc(st.r.name)}</b> (${st.r.covers} pers.)` : "libre"}</div>
       <div class="rlist">${list.length ? list.map(rowHtml).join("") : `<div class="empty">Aucune réservation sur cette table le ${dayLabel(S.date)}.</div>`}</div>
-      <button class="btn primary" id="bookT">Réserver la table ${t.n}</button>`;
+      <button class="btn primary" id="bookT">Réserver la table ${t.n}</button>
+      ${t.haute ? "" : `<button class="btn ghost" id="joinT" style="margin-top:8px">Coller avec une autre table</button>`}`;
     $("#back").onclick = () => { S.mode = "list"; renderAll(); };
     bindRows(side);
     $("#bookT").onclick = () => openForm({ tables: [t.n], covers: Math.min(t.s, 4) });
+    const jt = $("#joinT"); if (jt) jt.onclick = () => { openForm({ tables: [t.n], covers: t.s }); S.draft.autoCov = true; S.picking = true; S.zone = t.z; renderPlan(); renderPickbar(); toast("Touchez la table à coller à la " + t.n); };
     return;
   }
   const list = svcResas().sort((a,b) => a.time.localeCompare(b.time) || a.name.localeCompare(b.name));
@@ -651,6 +671,7 @@ function renderForm(){
   $("#back").onclick = () => { S.mode = S.draft.id ? "detail" : "list"; if (S.draft.id) S.sel = S.draft.id; S.draft = null; S.picking = false; renderAll(); };
   const bind = (id, key, num) => { const el = $("#" + id); el.addEventListener("input", () => { d[key] = num ? +el.value : el.value; if (["covers","date","time","dur","pref"].includes(key)) { if (key === "date" && d.date !== S.date) { S.date = d.date; subscribeDay(); } if (key === "time") { S.time = d.time; S.svc = svcOf(d.time); } renderHeader(); renderPlan(); renderFormTables(); } }); };
   bind("f-first","first"); bind("f-last","last"); bind("f-phone","phone"); bind("f-covers","covers",true); bind("f-date","date"); bind("f-time","time"); bind("f-dur","dur",true); bind("f-note","note"); bind("f-pref","pref");
+  $("#f-covers").addEventListener("input", () => { d.autoCov = false; });
   $("#fm").addEventListener("submit", e => { e.preventDefault(); save(); });
   renderFormTables();
 }
@@ -659,16 +680,17 @@ function suggestions(){
   const free = TABLES.filter(t => !busy.has(t.n) && (d.pref === "any" || t.a === d.pref) && !(t.haute && (cov > 2 || S.day.match)));
   const singles = free.filter(t => t.s >= cov).sort((a,b) => (a.s - b.s) || a.n - b.n).slice(0, 4).map(t => ({ tables: [t.n], seats: t.s }));
   if (cov === 5 || cov === 6) for (const t of free.filter(t => canExt(t.n)).sort((a,b) => a.n - b.n).slice(0, Math.max(2, 5 - singles.length))) singles.push({ tables: [t.n], seats: 6, ext: true });
-  if (singles.length >= 2 || cov <= 4) return singles.slice(0, 5);
+  if (cov <= 4) return singles.slice(0, 5);
   const pairs = [];
   for (let i = 0; i < free.length; i++) for (let j = i + 1; j < free.length; j++) {
-    const a = free[i], b = free[j]; if (a.z !== b.z || a.a !== b.a) continue;
+    const a = free[i], b = free[j]; if (a.z !== b.z || a.haute || b.haute) continue;
     const dist = Math.hypot(a.x - b.x, a.y - b.y); if (dist > 330) continue;
-    const s = a.s + b.s; if (s < cov) continue;
-    pairs.push({ tables: [a.n, b.n], seats: s, dist });
+    const s = a.s + b.s, mx = maxSeatsOf([a.n, b.n]); if (mx < cov) continue;
+    pairs.push({ tables: [a.n, b.n], seats: Math.max(s, cov + (cov % 2)), base: s, dist, join: true });
   }
-  pairs.sort((p,q) => (p.seats - q.seats) || (p.dist - q.dist));
-  return [...singles, ...pairs.slice(0, 4 - singles.length)];
+  pairs.sort((p,q) => ((p.seats - p.base) - (q.seats - q.base)) || (p.base - q.base) || (p.dist - q.dist));
+  const keepS = singles.slice(0, cov > 6 ? 5 : 3);
+  return [...keepS, ...pairs.slice(0, Math.max(3, 6 - keepS.length))];
 }
 function renderFormTables(){
   const d = S.draft, box = $("#f-tables"); if (!box) return;
@@ -677,16 +699,17 @@ function renderFormTables(){
   const sug = suggestions();
   box.innerHTML = `<div class="fg"><label>Tables</label>
     <div class="chips">${d.tables.length ? d.tables.map(n => `<span class="chip">T${n} · ${extOf(d).includes(n) ? "6 pl. (4 + 2 chaises)" : TBY[n].s + " pl."}<button type="button" data-rm="${n}" aria-label="Retirer T${n}">✕</button></span>`).join("") : `<span class="muted">Aucune table attribuée</span>`}</div></div>
-    ${sug.length ? `<div class="fg"><label>Suggestions libres de ${d.time} à ${fromMin(iv[1])}</label><div class="sugg">${sug.map(s => `<button type="button" data-sug="${s.tables.join(",")}"><span><b>${tlabel(s.tables)}${s.ext ? " en table de 6" : ""}</b> · ${TBY[s.tables[0]].a}</span><span class="muted">${s.ext ? "4 places + 2 chaises" : s.seats + " places"}</span></button>`).join("")}</div></div>`
+    ${sug.length ? `<div class="fg"><label>Suggestions libres de ${d.time} à ${fromMin(iv[1])}</label><div class="sugg">${sug.map(s => `<button type="button" data-sug="${s.tables.join(",")}"><span><b>${tlabel(s.tables)}${s.ext ? " en table de 6" : s.join ? " collées" : ""}</b> · ${TBY[s.tables[0]].a}</span><span class="muted">${s.ext ? "4 places + 2 chaises" : s.join ? "table de " + s.seats + (s.seats > s.base ? " (+" + (s.seats - s.base) + " chaises)" : "") : s.seats + " places"}</span></button>`).join("")}</div></div>`
       : `<div class="msg warn">Pas de table libre adaptée sur ce créneau${d.pref !== "any" ? " dans cette zone" : ""}. Choisissez sur le plan ou changez l'horaire.</div>`}
-    <button type="button" class="btn ghost sm" id="pick">Choisir sur le plan</button>`;
+    <button type="button" class="btn ghost sm" id="pick">${d.tables.length ? "Coller une autre table / choisir sur le plan" : "Choisir sur le plan"}</button>`;
   box.querySelectorAll("[data-rm]").forEach(b => b.onclick = () => { d.tables = d.tables.filter(n => n !== +b.dataset.rm); renderFormTables(); renderPlan(); });
   box.querySelectorAll("[data-sug]").forEach(b => b.onclick = () => { d.tables = b.dataset.sug.split(",").map(Number); const z = TBY[d.tables[0]].z; if (z !== S.zone) S.zone = z; renderFormTables(); renderPlan(); });
   $("#pick").onclick = () => { S.picking = true; if (d.tables.length) S.zone = TBY[d.tables[0]].z; renderPlan(); renderPickbar(); $("#planWrap").scrollIntoView({ behavior: "smooth", block: "start" }); };
   let msg = "";
   if (clash.length) msg += `<div class="msg err">${clash.map(n => `T${n} déjà prise par ${esc(busy.get(n).name)} à ${busy.get(n).time}`).join(" · ")}. Retirez-la ou changez l'horaire.</div>`;
   else if (d.tables.length && maxSeatsOf(d.tables) < d.covers) msg += `<div class="msg warn">${maxSeatsOf(d.tables)} places au maximum pour ${d.covers} personnes, même en ajoutant des chaises : ajoutez une table.</div>`;
-  else if (extOf(d).length) msg += `<div class="msg info">${extOf(d).map(n => "T" + n).join(" et ")} ${extOf(d).length > 1 ? "passent" : "passe"} en table de 6 : 2 chaises à ajouter en bout de table.</div>`;
+  if (!clash.length && d.tables.length > 1) msg += `<div class="msg info">${d.tables.map(n => "T" + n).join(" + ")} à coller : une seule table de ${totalSeats(d)} places.</div>`;
+  if (!clash.length && d.tables.length && maxSeatsOf(d.tables) >= d.covers && extOf(d).length) msg += `<div class="msg info">${extOf(d).map(n => "T" + n).join(" et ")} ${extOf(d).length > 1 ? "passent" : "passe"} en table de 6 : 2 chaises à ajouter en bout de table.</div>`;
   if (S.day.match) { const cap = Math.round(SEATS * MATCH_SHARE), used = S.resas.filter(r => r.id !== d.id && svcOf(r.time) === svcOf(d.time) && ["confirmee","arrivee","terminee"].includes(r.status)).reduce((s,r) => s + (+r.covers || 0), 0);
     if (used + d.covers > cap) msg += `<div class="msg warn">Soir de match : cette réservation dépasse le plafond (${used + d.covers} / ${cap}). Possible, mais il restera moins de place pour les clients sans résa.</div>`; }
   $("#f-msg").innerHTML = msg;
@@ -695,7 +718,7 @@ function renderPickbar(){
   const pb = $("#pickbar");
   if (!S.picking) { pb.innerHTML = ""; return; }
   const d = S.draft, seats = seatsOf(d.tables);
-  pb.innerHTML = `<div class="pickbar"><span class="txt">Touchez les tables pour ${esc([d.first, d.last].filter(Boolean).join(" ") || "la réservation")} (${d.covers} pers., ${d.time}) : ${d.tables.length ? `<b>${tlabelX(d)}</b> · ${seats + 2 * extOf(d).length} places` : "aucune sélection"}</span><button class="btn primary sm" id="pickOk">Valider</button></div>`;
+  pb.innerHTML = `<div class="pickbar"><span class="txt">Touchez les tables pour ${esc([d.first, d.last].filter(Boolean).join(" ") || "la réservation")} (${d.covers} pers., ${d.time}) : ${d.tables.length ? `<b>${tlabelX(d)}</b> · ${d.tables.length > 1 ? "table de " : ""}${seats + 2 * extOf(d).length} places` : "aucune sélection"}</span><button class="btn primary sm" id="pickOk">Valider</button></div>`;
   $("#pickOk").onclick = () => { S.picking = false; renderPickbar(); renderPlan(); renderFormTables(); $("#side").scrollIntoView({ behavior: "smooth", block: "start" }); };
 }
 async function save(){
