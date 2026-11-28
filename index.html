@@ -339,7 +339,7 @@ dialog .x{position:fixed;top:12px;right:12px;z-index:2;background:#fff;color:#16
   <div class="infos">
     <div class="info"><h3>Adresse</h3><p>Centre commercial NOVA<br>Galerie de l'Hyper U, Païta</p><p class="muted">Deux entrées : côté food court et côté parking.</p></div>
     <div class="info"><h3>Horaires de cuisine</h3><p>Tous les jours : 11h – 13h30 et 18h30 – 21h30</p><p>Petit-déjeuner : samedi et dimanche, 8h – 11h</p></div>
-    <div class="info"><h3>Réserver</h3><p><a class="big" href="tel:+687322333">32 23 33</a></p><p><a href="mailto:contact@buffalo.nc">contact@buffalo.nc</a></p><p><a href="reserver.html#reserver">Réserver en ligne</a></p></div>
+    <div class="info"><h3>Réserver</h3><p><a class="big" href="tel:+687322333">32 23 33</a></p><p><a href="mailto:direction@buffalo.nc">direction@buffalo.nc</a></p><p><a href="reserver.html#reserver">Réserver en ligne</a></p></div>
   </div>
 </div></section>
 </main>
@@ -444,7 +444,7 @@ $("#grpForm").addEventListener("submit", async e => {
     const res = await rpc("demande_groupe", { p_nom: v("#g-nom"), p_tel: tel, p_email: v("#g-mail") || null, p_date: v("#g-date") || null, p_moment: v("#g-moment"), p_personnes: Math.floor(+v("#g-nb")), p_type: v("#g-type"), p_formule: v("#g-formule") || null, p_message: v("#g-msg") || null });
     if (res && res.error) fail(res.error);
     else { out.innerHTML = `<div class="msg ok">Merci ! Votre demande est bien arrivée. Nous vous rappelons au ${esc(tel)} pour en parler.</div>`; e.target.reset(); $("#g-nb").value = 15; }
-  } catch (err) { fail("L'envoi n'a pas abouti. Appelez-nous au 32 23 33 ou écrivez à contact@buffalo.nc."); }
+  } catch (err) { fail("L'envoi n'a pas abouti. Appelez-nous au 32 23 33 ou écrivez à direction@buffalo.nc."); }
   btn.disabled = false; btn.textContent = "Envoyer ma demande";
 });
 </script>
