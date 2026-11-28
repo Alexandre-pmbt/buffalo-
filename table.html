@@ -213,7 +213,7 @@ function renderBanners(){
   if (MENU?.test_mode) h += `<div class="banner test">Mode test : aucun paiement réel n'est encaissé.</div>`;
   if (MENU && !MENU.ordering_open) h += `<div class="banner closed">La commande à table est momentanément fermée. Un serveur prend votre commande.</div>`;
   h += ME ? `<div class="banner fid">Carte fidélité de ${esc(ME.prenom)} · ${ME.points} points. Vos achats hors alcool seront crédités.</div>`
-         : `<div class="banner fid"><a href="index.html#compte" id="fidLink">Vous avez une carte fidélité ? Connectez-vous pour cumuler des points.</a></div>`;
+         : `<div class="banner fid"><a href="reserver.html#compte" id="fidLink">Vous avez une carte fidélité ? Connectez-vous pour cumuler des points.</a></div>`;
   const last = store.get('buffalo_last_'+TABLE);
   if (last && Date.now() - last.at < 4*3600e3) h += `<div class="wrap" style="margin-top:8px"><button class="secondary" onclick="location.href='?t=${TABLE}&cmd=${last.id}'">Suivre ma commande n° ${esc(last.number ?? '')}</button></div>`;
   $('#banners').innerHTML = h;

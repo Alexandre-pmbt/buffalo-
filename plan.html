@@ -186,6 +186,10 @@ textarea{min-height:56px;resize:vertical}
 .pickbar .txt{flex:1;min-width:200px;font-weight:600}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom, 0px));transform:translateX(-50%);background:var(--cream);color:#151210;padding:10px 16px;border-radius:999px;font-weight:700;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
+.grp{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.grp h2{margin:0 0 8px}.grp .g{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;padding:10px 0;border-top:1px solid var(--line)}
+.grp .g.done{opacity:.55}.grp .g b{font-size:17px}.grp .g a{color:inherit;font-weight:700}
+#grpBtn.has{border-color:var(--red);color:#fff;background:rgba(227,35,43,.3)}
 .alerts{display:flex;flex-direction:column;gap:8px}
 .alerts:not(:empty){margin-bottom:12px}
 .al{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;border-radius:12px;padding:10px 14px;border:2px solid var(--amber);background:var(--amber-soft);color:#ffe2ad}
@@ -221,7 +225,7 @@ textarea{min-height:56px;resize:vertical}
       <div><h1 class="d">Réservations</h1><div class="sub">RDC tables 100 · R+1 tables 200</div></div>
     </div>
     <div class="ctl">
-      <nav class="navlinks" aria-label="Écrans"><a href="equipe.html">Cuisine / bar</a><a href="fidelite.html">Fidélité</a></nav>
+      <nav class="navlinks" aria-label="Écrans"><a href="equipe.html">Cuisine / bar</a><a href="fidelite.html">Fidélité</a><a href="#" id="grpBtn">Groupes</a></nav>
       <div class="datenav"><button id="prevDay" aria-label="Jour précédent">‹</button><input type="date" id="dateIn" aria-label="Date"><button id="nextDay" aria-label="Jour suivant">›</button></div>
       <button class="btn ghost sm" id="todayBtn">Aujourd'hui</button>
       <div class="seg" role="group" aria-label="Service"><button data-svc="matin">Matin</button><button data-svc="midi">Midi</button><button data-svc="soir">Soir</button></div>
@@ -230,6 +234,7 @@ textarea{min-height:56px;resize:vertical}
     </div>
   </header>
   <div id="banner"></div>
+  <div id="grpPanel" hidden></div>
   <div class="alerts" id="alerts" aria-live="assertive"></div>
   <div id="pending"></div>
   <section class="gauge" aria-label="Remplissage du service">
@@ -534,6 +539,26 @@ async function loadToday(){
   todayT = setTimeout(loadToday, 30000);
 }
 
+/* ===================== Demandes de groupe et de privatisation (formulaire du site) ===================== */
+let grpOpen = false, grpT = null;
+async function loadGroupes(){
+  clearTimeout(grpT); if (!S.pin) return;
+  try { const d = await rpc("staff_groupes", { p_pin: S.pin }); if (d) { S.groupes = d; drawGroupes(); } } catch(e) {}
+  grpT = setTimeout(loadGroupes, 120000);
+}
+function drawGroupes(){
+  const list = S.groupes || [], n = list.filter(g => g.statut === "nouvelle").length, b = $("#grpBtn"), el = $("#grpPanel");
+  b.textContent = "Groupes" + (n ? " (" + n + ")" : ""); b.classList.toggle("has", n > 0);
+  el.hidden = !grpOpen; if (!grpOpen) return;
+  el.innerHTML = `<div class="grp"><h2 class="d">Demandes de groupe et de privatisation</h2>${list.length ? list.map(g => `<div class="g ${g.statut === "traitee" ? "done" : ""}">
+    <div><b>${esc(g.nom)}</b> · ${g.personnes} pers. · ${esc(g.type)}${g.formule ? " · " + esc(g.formule) : ""}<br>
+    ${g.date_souhaitee ? esc(dayLabel(g.date_souhaitee)) + " (" + esc((g.moment || "").toLowerCase()) + ")" : "Date à définir"} · <a href="tel:${esc(g.telephone)}">${esc(g.telephone)}</a>${g.email ? ` · <a href="mailto:${esc(g.email)}">${esc(g.email)}</a>` : ""}
+    ${g.message ? `<br><span class="muted">${esc(g.message)}</span>` : ""}<br><span class="muted" style="font-size:13px">Reçue le ${new Date(g.created_at).toLocaleString("fr-FR", { timeZone:"Pacific/Noumea", day:"numeric", month:"short", hour:"2-digit", minute:"2-digit" })}</span></div>
+    <div><button class="btn ghost sm" data-g="${esc(g.id)}" data-st="${g.statut === "traitee" ? "nouvelle" : "traitee"}">${g.statut === "traitee" ? "Rouvrir" : "Traitée"}</button></div></div>`).join("") : `<p class="muted">Aucune demande pour l'instant. Elles arrivent ici depuis le formulaire « Demander un devis » du site.</p>`}</div>`;
+  el.querySelectorAll("[data-g]").forEach(x => x.onclick = async () => { if (await act(() => rpc("staff_groupe_statut", { p_pin: S.pin, p_id: x.dataset.g, p_statut: x.dataset.st }), "Demande mise à jour")) loadGroupes(); });
+}
+$("#grpBtn").onclick = e => { e.preventDefault(); grpOpen = !grpOpen; drawGroupes(); if (grpOpen) loadGroupes(); };
+
 /* ===================== Jauge et en-tête ===================== */
 function svcResas(){ return S.resas.filter(r => svcOf(r.time) === S.svc); }
 function renderHeader(){
@@ -765,7 +790,7 @@ async function loadDay(){
   } catch(e) { $("#banner").innerHTML = `<div class="banner">Connexion perdue, nouvel essai dans quelques secondes. (${esc(e.message)})</div>`; }
   pollT = setTimeout(loadDay, 10000);
 }
-function subscribeDay(){ S.loaded = false; S.resas = []; S.day = {}; renderAll(); loadDay(); loadToday(); }
+function subscribeDay(){ S.loaded = false; S.resas = []; S.day = {}; renderAll(); loadDay(); loadToday(); loadGroupes(); }
 function renderPending(){
   const el = $("#pending"); if (!el) return;
   if (!S.pendingCount) { el.innerHTML = ""; return; }
