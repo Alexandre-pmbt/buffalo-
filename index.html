@@ -3,79 +3,87 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#121110">
-<title>BUFFALO Sports Bar · Païta</title>
-<meta name="description" content="BUFFALO, sports bar et brasserie au centre commercial NOVA (Hyper U) à Païta : le sport en direct sur grand écran, burgers, planches et cocktails, repas de groupe et privatisation. Réservation en ligne.">
-<meta property="og:title" content="BUFFALO Sports Bar · Païta">
-<meta property="og:description" content="Le sport en direct sur grand écran, la carte, les formules de groupe et la réservation en ligne.">
+<meta name="theme-color" content="#f6eedd">
+<title>BUFFALO · Bar &amp; brasserie à Païta</title>
+<meta name="description" content="BUFFALO, bar et brasserie au centre commercial NOVA (Hyper U) à Païta : burgers, planches à partager, viandes grillées, cocktails, petit-déjeuner le week-end, mezzanine à privatiser et sport en direct. Réservation en ligne.">
+<meta property="og:title" content="BUFFALO · Bar &amp; brasserie à Païta">
+<meta property="og:description" content="La carte, la réservation en ligne, la mezzanine à privatiser et le sport en direct.">
 <meta property="og:type" content="website">
 <link rel="icon" href="logo_on_dark.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Teko:wght@500;600&family=Barlow+Condensed:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
 <script src="config.js"></script>
+<script src="carte.js"></script>
 <script src="programme.js"></script>
 <script src="photos.js"></script>
 <style>
 :root{
-  --bg:#121110; --panel:#1b1918; --card:#221e1c; --line:#38322e;
-  --red:#e3232b; --red-soft:rgba(227,35,43,.16); --cream:#f6eedd; --muted:#a99f93; --green:#3fae6a;
+  --bg:#f6eedd; --paper:#fffaf0; --card:#ffffff; --line:#e2d6bf; --ink:#1a1613; --muted:#6f6558;
+  --red:#d81f27; --red-soft:rgba(216,31,39,.1); --dark:#161311; --green:#1f8a4c;
   --display:"Teko","Arial Narrow",sans-serif; --text:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:76px}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-html,body{margin:0;background:var(--bg);color:var(--cream)}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
 body{font-family:var(--text);font-size:19px;line-height:1.4;-webkit-text-size-adjust:100%}
 a{color:inherit}
 img{max-width:100%;display:block}
 button,input,select,textarea{font:inherit;color:inherit}
-:focus-visible{outline:2px solid var(--cream);outline-offset:2px}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
 .d{font-family:var(--display);font-weight:600;text-transform:uppercase;letter-spacing:.01em;line-height:.92;margin:0}
 .eyebrow{font-weight:700;letter-spacing:.16em;text-transform:uppercase;font-size:15px;color:var(--red);margin:0 0 6px}
 .muted{color:var(--muted)}
 
-/* Barre de navigation */
-.top{position:sticky;top:0;z-index:20;background:rgba(18,17,16,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+/* Navigation */
+.top{position:sticky;top:0;z-index:20;background:rgba(246,238,221,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .top .wrap{display:flex;align-items:center;gap:14px;min-height:64px}
-.top img{height:44px;width:auto}
-.top nav{display:flex;gap:4px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
+.top img{height:46px;width:auto}
+.top nav{display:flex;gap:2px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
 .top nav::-webkit-scrollbar{display:none}
-.top nav a{white-space:nowrap;text-decoration:none;font-weight:600;text-transform:uppercase;letter-spacing:.06em;font-size:16px;padding:10px 10px;border-radius:8px;color:var(--muted)}
-.top nav a:hover{color:var(--cream)}
+.top nav a{white-space:nowrap;text-decoration:none;font-weight:700;text-transform:uppercase;letter-spacing:.05em;font-size:16px;padding:10px 10px;border-radius:8px;color:#4a4238}
+.top nav a:hover{color:var(--red)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;border:0;cursor:pointer;border-radius:10px;padding:12px 20px;min-height:48px;font-family:var(--display);font-size:24px;font-weight:600;text-transform:uppercase;letter-spacing:.03em;line-height:1;background:var(--red);color:#fff}
-.btn:hover{filter:brightness(1.1)}
-.btn.ghost{background:transparent;border:2px solid var(--cream);color:var(--cream)}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent;border:2px solid var(--ink);color:var(--ink)}
 .btn.sm{font-size:20px;padding:8px 14px;min-height:42px}
 .top .btn{flex:none}
-@media (max-width:760px){.top nav{display:none}.top .btn{margin-left:auto}}
+.subnav{display:none}
+@media (max-width:900px){
+  .top nav{display:none}.top .btn{margin-left:auto}
+  .subnav{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:8px 20px;border-bottom:1px solid var(--line);background:var(--paper)}
+  .subnav::-webkit-scrollbar{display:none}
+  .subnav a{white-space:nowrap;text-decoration:none;font-weight:700;text-transform:uppercase;letter-spacing:.05em;font-size:15px;padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:var(--card)}
+}
 
 /* Accueil */
-.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line);
-  background:
-    repeating-linear-gradient(115deg, transparent 0 46px, rgba(246,238,221,.025) 46px 48px),
-    radial-gradient(90% 80% at 100% 0%, rgba(227,35,43,.34), transparent 62%),
-    radial-gradient(70% 60% at 0% 100%, rgba(227,35,43,.12), transparent 60%), var(--bg)}
-.hero .wrap{padding-top:56px;padding-bottom:44px}
-.hero h1{font-size:clamp(64px,13vw,168px)}
+.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line);background:radial-gradient(70% 90% at 82% 40%, #fff6df, transparent 70%), var(--bg)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:10px;align-items:center;padding-top:44px;padding-bottom:36px}
+.hero h1{font-size:clamp(58px,9vw,124px)}
 .hero h1 em{font-style:normal;color:var(--red)}
-.hero p.lead{font-size:clamp(20px,2.4vw,26px);max-width:34em;margin:14px 0 22px;color:#e6dccb}
+.hero p.lead{font-size:clamp(20px,2.3vw,25px);max-width:30em;margin:14px 0 22px;color:#3d362e}
 .cta{display:flex;flex-wrap:wrap;gap:12px}
-.next{margin-top:34px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;border:1px solid var(--line);background:rgba(27,25,24,.8);border-radius:14px;padding:12px 16px;max-width:760px}
-.next .live{font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:14px;color:#fff;background:var(--red);border-radius:6px;padding:3px 8px}
-.next b{font-family:var(--display);font-size:28px;font-weight:600;text-transform:uppercase;line-height:1}
-.next a{margin-left:auto;font-weight:700;white-space:nowrap}
+.hero .pic{position:relative;min-height:340px}
+.hero .pic::before{content:"";position:absolute;inset:8% 4% 6% 10%;border-radius:50%;background:var(--red);opacity:.93}
+.hero .pic img{position:relative;width:min(100%,520px);margin:0 auto;filter:drop-shadow(0 22px 26px rgba(40,20,0,.28));animation:float 6s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-10px)}}
+.hours{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+.hours span{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:600;font-size:17px}
+.hours b{color:var(--red)}
+@media (max-width:760px){.hero .wrap{grid-template-columns:1fr;padding-top:28px}.hero .pic{min-height:0;width:250px;margin:6px auto 0}.hero .pic img{width:250px}}
 
-section{padding:64px 0;border-bottom:1px solid var(--line)}
-section h2{font-size:clamp(44px,7vw,84px);margin-bottom:10px}
-section .intro{max-width:44em;color:#e6dccb;margin:0 0 26px}
+section{padding:60px 0;border-bottom:1px solid var(--line)}
+section h2{font-size:clamp(44px,7vw,82px);margin-bottom:10px}
+section .intro{max-width:44em;color:#3d362e;margin:0 0 24px}
+.alt{background:var(--paper)}
 
 /* Le lieu */
-.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:26px}
-.fact{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px}
+.fact{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
 .fact b{display:block;font-family:var(--display);font-size:54px;font-weight:600;line-height:.9;color:var(--red)}
-.fact span{font-weight:600;text-transform:uppercase;letter-spacing:.05em;font-size:16px}
+.fact span{font-weight:700;text-transform:uppercase;letter-spacing:.05em;font-size:16px}
 @media (max-width:760px){.facts{grid-template-columns:repeat(2,1fr)}}
 .gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .gallery button{padding:0;border:0;background:none;cursor:zoom-in;border-radius:12px;overflow:hidden;aspect-ratio:4/3}
@@ -83,64 +91,102 @@ section .intro{max-width:44em;color:#e6dccb;margin:0 0 26px}
 .gallery img{width:100%;height:100%;object-fit:cover}
 @media (max-width:640px){.gallery{grid-template-columns:repeat(2,1fr)}}
 
-/* Cartes */
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
-.tabs button,.chips button{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:9px 18px;min-height:44px;cursor:pointer;font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:16px;color:var(--muted)}
-.tabs button[aria-selected="true"],.chips button[aria-pressed="true"]{background:var(--cream);border-color:var(--cream);color:#16130f}
-.pages{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
-.pages.one{grid-template-columns:minmax(0,640px);justify-content:center}
-.pages button{padding:0;border:1px solid var(--line);background:#fff;border-radius:10px;overflow:hidden;cursor:zoom-in}
-@media (max-width:760px){.pages{grid-template-columns:1fr}}
+/* La carte */
+.stars{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(230px,1fr);gap:12px;overflow-x:auto;padding-bottom:8px;margin-bottom:26px;scroll-snap-type:x proximity}
+.star{scroll-snap-align:start;background:var(--dark);color:#f6eedd;border-radius:16px;padding:18px;display:flex;flex-direction:column;min-height:170px;position:relative;overflow:hidden}
+.star::after{content:"";position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;background:var(--red);opacity:.9}
+.star small{font-weight:700;text-transform:uppercase;letter-spacing:.1em;font-size:13px;color:#ffb3b6;position:relative;z-index:1}
+.star b{font-family:var(--display);font-size:32px;font-weight:600;text-transform:uppercase;line-height:.98;margin:4px 0 6px;position:relative;z-index:1;max-width:80%}
+.star p{margin:0;font-size:16px;color:#d6cbb9;flex:1}
+.star i{font-style:normal;font-family:var(--display);font-size:30px;font-weight:600;margin-top:8px}
+.tabs,.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
+.tabs::-webkit-scrollbar,.chips::-webkit-scrollbar{display:none}
+.tabs button{flex:none;border:2px solid var(--ink);background:transparent;border-radius:999px;padding:8px 20px;min-height:46px;cursor:pointer;font-family:var(--display);font-size:24px;font-weight:600;text-transform:uppercase;line-height:1}
+.tabs button[aria-selected="true"]{background:var(--red);border-color:var(--red);color:#fff}
+.chips{margin:12px 0 4px}
+.chips button,.chips a{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 14px;min-height:40px;cursor:pointer;font-weight:700;text-transform:uppercase;letter-spacing:.05em;font-size:15px;color:#4a4238;text-decoration:none;display:inline-flex;align-items:center}
+.chips button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.cartebox{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:28px;align-items:start;margin-top:14px}
+.cartebox aside{position:sticky;top:90px;text-align:center}
+.cartebox aside img{max-height:440px;width:auto;margin:0 auto;filter:drop-shadow(0 18px 22px rgba(40,20,0,.25))}
+.cartebox aside p{font-weight:600;color:var(--muted);margin:12px 0 0}
+@media (max-width:860px){.cartebox{grid-template-columns:1fr}.cartebox aside{display:none}}
+.grp{margin-bottom:26px;animation:rise .35s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+.grp h3{font-family:var(--display);font-size:40px;font-weight:600;text-transform:uppercase;line-height:1;margin:0;color:var(--red)}
+.grp .sub{font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:14px;color:var(--muted)}
+.dish{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;padding:11px 0;border-bottom:1px dashed var(--line)}
+.dish b{font-weight:700;font-size:21px;line-height:1.15}
+.dish span{grid-column:1;color:var(--muted);font-size:17px;line-height:1.25}
+.dish i{grid-row:1;grid-column:2;font-style:normal;font-family:var(--display);font-size:27px;font-weight:600;line-height:1;white-space:nowrap}
+.ptable{width:100%;border-collapse:collapse;margin-top:6px}
+.ptable th{font-weight:700;text-transform:uppercase;letter-spacing:.05em;font-size:13px;color:var(--muted);text-align:right;padding:6px 0 6px 10px;white-space:nowrap}
+.ptable td{padding:9px 0 9px 10px;border-top:1px dashed var(--line);text-align:right;font-family:var(--display);font-size:24px;font-weight:600;white-space:nowrap;line-height:1}
+.ptable td:first-child{text-align:left;font-family:var(--text);font-size:19px;font-weight:700;white-space:normal;padding-left:0;line-height:1.15}
+.ptable td small{display:block;font-weight:400;color:var(--muted);font-size:15px}
+@media (max-width:560px){.ptable td{font-size:20px;padding-left:6px}.ptable td:first-child{font-size:17px}.ptable th{white-space:normal;font-size:11px;padding-left:6px;line-height:1.1}}
+.foot{font-size:16px;color:var(--muted);margin-top:8px}
 .note{font-size:16px;color:var(--muted);margin-top:14px}
+.pdfs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 
-/* Programme */
-.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
-.prog{display:flex;flex-direction:column}
-.month{font-family:var(--display);font-size:34px;font-weight:600;text-transform:uppercase;color:var(--muted);margin:22px 0 4px}
-.ev{display:grid;grid-template-columns:86px 108px minmax(0,1fr) auto;gap:14px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
-.ev .day{text-align:center;line-height:1}
-.ev .day small{display:block;font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:14px;color:var(--muted)}
-.ev .day b{font-family:var(--display);font-size:40px;font-weight:600}
-.ev .hr{font-family:var(--display);font-size:38px;font-weight:600;line-height:1}
-.ev .hr.tbc{font-family:var(--text);font-size:15px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);line-height:1.15}
-.ev .what small{display:block;font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:15px;color:var(--red)}
-.ev .what b{font-family:var(--display);font-size:28px;font-weight:600;text-transform:uppercase;line-height:1.02;display:block}
-.tag{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;border:1px solid var(--line);border-radius:6px;padding:3px 7px;color:var(--muted);white-space:nowrap}
-.tag.am{border-color:var(--red);color:#fff;background:var(--red-soft)}
-@media (max-width:640px){.ev{grid-template-columns:50px 78px minmax(0,1fr);gap:10px}.ev .hr.tbc{font-size:12px;letter-spacing:.02em}.ev .tag{grid-column:3;justify-self:start}.ev .day b{font-size:32px}.ev .hr{font-size:30px}.ev .what b{font-size:23px}}
-.more{margin-top:18px}
-
-/* Groupes */
-.formules{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:30px}
-.formule{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column}
-.formule.mid{border-color:var(--red)}
-.formule h3{font-family:var(--display);font-size:40px;font-weight:600;text-transform:uppercase;line-height:.95;margin:0}
-.formule .price{font-family:var(--display);font-size:56px;font-weight:600;line-height:1;color:var(--red);margin:6px 0 2px}
-.formule .price small{font-size:22px;color:var(--muted)}
-.formule .sum{font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:15px;color:var(--muted);margin-bottom:12px}
-.formule dl{margin:0;font-size:17px}
-.formule dt{font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:14px;color:var(--red);margin-top:10px}
-.formule dd{margin:0}
-@media (max-width:860px){.formules{grid-template-columns:1fr}}
+/* Mezzanine */
+.mez{background:var(--dark);color:#f6eedd;border-bottom:0}
+.mez .intro{color:#d6cbb9}
+.mez .eyebrow{color:#ff6b70}
 .split{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
 @media (max-width:860px){.split{grid-template-columns:1fr}}
-.split h3{font-family:var(--display);font-size:38px;font-weight:600;text-transform:uppercase;line-height:1;margin:0 0 8px}
 .split ul{padding-left:20px;margin:10px 0}
-.split li{margin:4px 0}
-form.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}
+.split li{margin:5px 0}
+.mez .btn.ghost{border-color:#f6eedd;color:#f6eedd}
+form.card{background:var(--paper);color:var(--ink);border-radius:16px;padding:20px}
+form.card h3{font-family:var(--display);font-size:34px;text-transform:uppercase;margin:0 0 12px;line-height:1}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media (max-width:480px){.row2{grid-template-columns:1fr}}
 .fg{margin-bottom:12px}
 label{display:block;font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:14px;color:var(--muted);margin-bottom:4px}
-input,select,textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 12px;min-height:48px;font-size:18px}
+input,select,textarea{width:100%;background:#fff;border:1px solid #cfc2a8;border-radius:10px;padding:11px 12px;min-height:48px;font-size:18px}
 textarea{min-height:92px;resize:vertical}
 .msg{border-radius:10px;padding:10px 12px;margin:10px 0;font-weight:600}
 .msg.err{background:var(--red-soft);border:1px solid var(--red)}
-.msg.ok{background:rgba(63,174,106,.16);border:1px solid var(--green)}
+.msg.ok{background:rgba(31,138,76,.12);border:1px solid var(--green)}
+.formules{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:34px}
+.formule{background:#211d1a;border:1px solid #3a332d;border-radius:16px;padding:20px}
+.formule.mid{border-color:var(--red)}
+.formule h3{font-family:var(--display);font-size:38px;font-weight:600;text-transform:uppercase;line-height:.95;margin:0}
+.formule .price{font-family:var(--display);font-size:54px;font-weight:600;line-height:1;color:#ff5a60;margin:6px 0 2px}
+.formule .price small{font-size:22px;color:#a99f93}
+.formule .sum{font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:15px;color:#a99f93;margin-bottom:10px}
+.formule dl{margin:0;font-size:17px}
+.formule dt{font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:14px;color:#ff6b70;margin-top:10px}
+.formule dd{margin:0;color:#e6dccb}
+@media (max-width:860px){.formules{grid-template-columns:1fr}}
+.mez .note{color:#a99f93}
+.mez h3.t{font-family:var(--display);font-size:38px;font-weight:600;text-transform:uppercase;line-height:1;margin:0 0 8px}
 
-/* Infos */
+/* Sport */
+.prog{display:flex;flex-direction:column}
+.month{font-family:var(--display);font-size:30px;font-weight:600;text-transform:uppercase;color:var(--muted);margin:18px 0 4px}
+.ev{display:grid;grid-template-columns:78px 100px minmax(0,1fr) auto;gap:14px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.ev .day{text-align:center;line-height:1}
+.ev .day small{display:block;font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:14px;color:var(--muted)}
+.ev .day b{font-family:var(--display);font-size:36px;font-weight:600}
+.ev .hr{font-family:var(--display);font-size:34px;font-weight:600;line-height:1}
+.ev .hr.tbc{font-family:var(--text);font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);line-height:1.15}
+.ev .what small{display:block;font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:14px;color:var(--red)}
+.ev .what b{font-family:var(--display);font-size:26px;font-weight:600;text-transform:uppercase;line-height:1.02;display:block}
+.tag{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;border:1px solid var(--line);border-radius:6px;padding:3px 7px;color:var(--muted);white-space:nowrap;background:var(--card)}
+.tag.am{border-color:var(--red);color:var(--red)}
+@media (max-width:640px){.ev{grid-template-columns:48px 76px minmax(0,1fr);gap:10px}.ev .tag{grid-column:3;justify-self:start}.ev .day b{font-size:30px}.ev .hr{font-size:28px}.ev .hr.tbc{font-size:12px}.ev .what b{font-size:22px}}
+.more{margin-top:16px}
+
+/* Fidélité et infos */
+.fid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:center;background:var(--red);color:#fff;border-radius:18px;padding:24px 26px;margin-bottom:26px}
+.fid h3{font-family:var(--display);font-size:44px;font-weight:600;text-transform:uppercase;line-height:.95;margin:0 0 4px}
+.fid p{margin:0;max-width:36em}
+.fid .btn{background:#fff;color:var(--red)}
+@media (max-width:640px){.fid{grid-template-columns:1fr}}
 .infos{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-.info{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.info{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
 .info h3{font-family:var(--display);font-size:30px;font-weight:600;text-transform:uppercase;margin:0 0 6px;line-height:1}
 .info p{margin:4px 0}
 .info a.big{font-family:var(--display);font-size:44px;font-weight:600;text-decoration:none;line-height:1;color:var(--red)}
@@ -148,72 +194,107 @@ textarea{min-height:92px;resize:vertical}
 footer{padding:26px 0 40px;color:var(--muted);font-size:16px}
 footer a{color:var(--muted)}
 
-/* Visionneuse */
 dialog{border:0;padding:0;background:rgba(0,0,0,.94);width:100vw;height:100vh;max-width:none;max-height:none;overflow:auto}
-dialog::backdrop{background:rgba(0,0,0,.9)}
 dialog img{margin:0 auto;max-width:min(1100px,100%);height:auto}
-dialog .x{position:fixed;top:12px;right:12px;z-index:2;background:var(--cream);color:#16130f;border:0;border-radius:999px;width:48px;height:48px;font-size:24px;font-weight:700;cursor:pointer}
+dialog .x{position:fixed;top:12px;right:12px;z-index:2;background:#fff;color:#16130f;border:0;border-radius:999px;width:48px;height:48px;font-size:24px;font-weight:700;cursor:pointer}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 
 <header class="top"><div class="wrap">
-  <a href="#accueil" aria-label="BUFFALO, retour en haut de page"><img src="logo_on_dark.png" alt="BUFFALO Sports Bar"></a>
+  <a href="#accueil" aria-label="BUFFALO, retour en haut de page"><img src="logo_on_light.png" alt="BUFFALO"></a>
   <nav aria-label="Sections du site">
-    <a href="#lieu">Le lieu</a><a href="#cartes">Nos cartes</a><a href="#programme">Programme sport</a><a href="#groupes">Groupes &amp; privatisation</a><a href="#infos">Infos</a>
+    <a href="#carte">La carte</a><a href="#lieu">Le lieu</a><a href="#mezzanine">Privatiser la mezzanine</a><a href="#sport">Sport en direct</a><a href="https://passcaillou.nc" target="_blank" rel="noopener">Carte fidélité</a><a href="#infos">Infos</a>
   </nav>
   <a class="btn sm" href="reserver.html#reserver">Réserver</a>
 </div></header>
+<nav class="subnav" aria-label="Sections du site">
+  <a href="#carte">La carte</a><a href="#lieu">Le lieu</a><a href="#mezzanine">Privatiser la mezzanine</a><a href="#sport">Sport en direct</a><a href="https://passcaillou.nc" target="_blank" rel="noopener">Carte fidélité</a><a href="#infos">Infos</a>
+</nav>
 
 <main>
 <div class="hero" id="accueil"><div class="wrap">
-  <p class="eyebrow">Sports bar &amp; brasserie · Centre commercial NOVA · Païta</p>
-  <h1 class="d">Le sport<br>en <em>grand.</em></h1>
-  <p class="lead">Les grands matchs en direct, deux niveaux, deux bars, des burgers, des planches à partager et des cocktails. Venez en supporters, repartez en habitués.</p>
-  <div class="cta">
-    <a class="btn" href="reserver.html#reserver">Réserver une table</a>
-    <a class="btn ghost" href="#programme">Voir le programme</a>
+  <div>
+    <p class="eyebrow">Bar &amp; brasserie · Centre commercial NOVA · Païta</p>
+    <h1 class="d">On mange,<br>on trinque,<br>on <em>vibre.</em></h1>
+    <p class="lead">Burgers, planches à partager, viandes grillées et cocktails, sur deux niveaux. Le midi entre collègues, le soir entre amis, le week-end en famille dès le petit-déjeuner.</p>
+    <div class="cta">
+      <a class="btn" href="reserver.html#reserver">Réserver une table</a>
+      <a class="btn ghost" href="#carte">Voir la carte</a>
+    </div>
+    <div class="hours"><span><b>Midi</b> 11h – 13h30</span><span><b>Soir</b> 18h30 – 21h30</span><span><b>Petit-déj</b> sam. et dim. 8h – 11h</span></div>
   </div>
-  <div class="next" id="next" hidden></div>
+  <div class="pic"><img src="img/burger.webp" alt="Burger du BUFFALO" width="900" height="887"></div>
 </div></div>
 
-<section id="lieu"><div class="wrap">
+<section id="carte"><div class="wrap">
+  <p class="eyebrow">La carte</p>
+  <h2 class="d">Qu'est-ce qui vous ferait plaisir ?</h2>
+  <p class="intro">Nos incontournables, puis toute la carte : choisissez une rubrique pour la parcourir.</p>
+  <div class="stars" id="stars" aria-label="Nos incontournables"></div>
+  <div class="tabs" role="tablist" aria-label="Rubriques de la carte" id="carteTabs"></div>
+  <div class="chips" id="carteChips" aria-label="Aller à une partie de la rubrique"></div>
+  <div class="cartebox"><div id="carteList"></div><aside id="carteSide"></aside></div>
+  <p class="note">Prix en francs CFP, TGC incluse. L'abus d'alcool est dangereux pour la santé, à consommer avec modération.</p>
+  <div class="pdfs" id="pdfs"><span class="muted" style="align-self:center;font-weight:600">Les cartes telles qu'en salle :</span></div>
+</div></section>
+
+<section id="lieu" class="alt"><div class="wrap">
   <p class="eyebrow">Le lieu</p>
   <h2 class="d">Deux niveaux, une seule ambiance</h2>
-  <p class="intro">Au rez-de-chaussée, le grand bar et la salle, à deux pas du food court. À l'étage, une mezzanine avec son propre bar, ses tables hautes et sa vue sur la salle. Des fléchettes aux deux étages et, partout, des écrans pour ne rien rater du match.</p>
+  <p class="intro">Au rez-de-chaussée, le grand bar et la salle, à deux pas du food court. À l'étage, une mezzanine avec son propre bar, ses tables hautes et sa vue sur la salle. Des fléchettes aux deux étages, et des écrans pour les soirs de match.</p>
   <div class="facts">
     <div class="fact"><b>220</b><span>places</span></div>
     <div class="fact"><b>2</b><span>niveaux, 2 bars</span></div>
     <div class="fact"><b>7/7</b><span>cuisine midi et soir</span></div>
-    <div class="fact"><b>Live</b><span>le sport en direct sur nos écrans</span></div>
+    <div class="fact"><b>8h</b><span>petit-déjeuner le week-end</span></div>
   </div>
   <div class="gallery" id="gallery" hidden></div>
 </div></section>
 
-<section id="cartes"><div class="wrap">
-  <p class="eyebrow">Nos cartes</p>
-  <h2 class="d">À table et au bar</h2>
-  <p class="intro">Tapas, planches, burgers, viandes grillées et desserts. Cuisine ouverte de 11h à 13h30 et de 18h30 à 21h30, petit-déjeuner le samedi et le dimanche de 8h à 11h.</p>
-  <div class="tabs" role="tablist" aria-label="Choisir une carte" id="carteTabs"></div>
-  <div class="pages" id="cartePages"></div>
-  <p class="note">Touchez une page pour l'agrandir. Prix en francs CFP, TGC incluse.</p>
-</div></section>
+<section id="mezzanine" class="mez"><div class="wrap">
+  <p class="eyebrow">Privatiser la mezzanine</p>
+  <h2 class="d">L'étage rien que pour vous</h2>
+  <p class="intro">Anniversaire, repas d'équipe, soirée d'entreprise, pot de départ, troisième mi-temps du club : la mezzanine du BUFFALO se réserve pour votre groupe.</p>
+  <div class="split">
+    <div>
+      <h3 class="t">Ce que vous avez là-haut</h3>
+      <ul>
+        <li><b>Votre propre bar</b>, à l'étage, pour vos invités.</li>
+        <li><b>Une soixantaine de places assises</b>, entre tables à regrouper et tables hautes.</li>
+        <li><b>Les fléchettes</b> et la vue sur la salle.</li>
+        <li><b>Les écrans</b>, pour diffuser le match de votre choix.</li>
+        <li><b>Une formule repas</b> à partir de 15 personnes, ou une proposition sur mesure.</li>
+      </ul>
+      <p>Dites-nous la date, le nombre d'invités et ce que vous imaginez : nous vous rappelons avec une proposition et un devis.</p>
+      <p><a class="btn ghost sm" href="tel:+687322333">Appeler le 32 23 33</a></p>
+    </div>
+    <form class="card" id="grpForm" novalidate>
+      <h3>Demander un devis</h3>
+      <div class="row2">
+        <div class="fg"><label for="g-nom">Nom</label><input id="g-nom" autocomplete="name" required></div>
+        <div class="fg"><label for="g-tel">Téléphone</label><input id="g-tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="6 chiffres" required></div>
+      </div>
+      <div class="fg"><label for="g-mail">E-mail (facultatif)</label><input id="g-mail" type="email" autocomplete="email"></div>
+      <div class="row2">
+        <div class="fg"><label for="g-type">Type de demande</label><select id="g-type"><option>Privatisation de la mezzanine</option><option>Repas de groupe</option><option>Autre événement</option></select></div>
+        <div class="fg"><label for="g-formule">Formule</label><select id="g-formule"><option value="">À définir ensemble</option><option>Coup d'envoi (3 500 F)</option><option>Mi-temps (4 900 F)</option><option>Finale (6 900 F)</option></select></div>
+      </div>
+      <div class="row2">
+        <div class="fg"><label for="g-date">Date souhaitée</label><input id="g-date" type="date"></div>
+        <div class="fg"><label for="g-moment">Moment</label><select id="g-moment"><option>Soir</option><option>Midi</option><option>Matin</option><option>Après-midi</option></select></div>
+      </div>
+      <div class="fg"><label for="g-nb">Nombre de personnes</label><input id="g-nb" type="number" inputmode="numeric" min="15" max="400" value="15"></div>
+      <div class="fg"><label for="g-msg">Votre projet (facultatif)</label><textarea id="g-msg" maxlength="600" placeholder="Occasion, match à diffuser, budget, questions…"></textarea></div>
+      <div id="g-out" aria-live="polite"></div>
+      <button class="btn" type="submit" id="g-send" style="width:100%">Envoyer ma demande</button>
+      <p class="note" style="color:var(--muted)">Nous vous rappelons pour confirmer. Vos coordonnées servent uniquement à traiter cette demande.</p>
+    </form>
+  </div>
 
-<section id="programme"><div class="wrap">
-  <p class="eyebrow">Programme sport</p>
-  <h2 class="d">À l'affiche sur nos écrans</h2>
-  <p class="intro">Tous les horaires sont à l'heure de Nouméa. Pour les grandes affiches du matin, on ouvre plus tôt : suivez nos annonces sur Facebook ou appelez-nous.</p>
-  <div class="chips" id="sportChips" aria-label="Filtrer par sport"></div>
-  <div class="prog" id="prog"></div>
-  <div class="more"><button class="btn ghost sm" id="moreBtn" hidden>Voir la suite du programme</button></div>
-  <p class="note">Programme indicatif, sous réserve de diffusion et de changement d'horaire par les organisateurs. Un match que vous voulez voir n'y figure pas ? Dites-le-nous.</p>
-</div></section>
-
-<section id="groupes"><div class="wrap">
-  <p class="eyebrow">Groupes &amp; privatisation</p>
-  <h2 class="d">Votre événement au BUFFALO</h2>
-  <p class="intro">Anniversaire, repas d'équipe, soirée d'entreprise, troisième mi-temps du club : à partir de 15 personnes, choisissez une formule et on s'occupe du reste.</p>
+  <h3 class="t" style="margin-top:40px">Les formules de groupe</h3>
+  <p class="intro" style="margin-bottom:0">À partir de 15 personnes, à la mezzanine ou en salle.</p>
   <div class="formules">
     <div class="formule">
       <h3>Coup d'envoi</h3><div class="price">3 500 <small>F / pers.</small></div><div class="sum">Plat + dessert + café</div>
@@ -236,137 +317,113 @@ dialog .x{position:fixed;top:12px;right:12px;z-index:2;background:var(--cream);c
       <dt>Cocktail, soft et café</dt><dd>Un cocktail sans alcool, un soft, expresso ou décaféiné</dd></dl>
     </div>
   </div>
-  <p class="note" style="margin:-14px 0 30px">Viandes servies avec deux accompagnements et une sauce au choix. Prix par personne en francs CFP, TGC incluse.</p>
-
-  <div class="split">
-    <div>
-      <h3>Privatiser un espace</h3>
-      <p>Vous voulez un coin rien que pour vous ? Selon la date et le nombre d'invités, nous pouvons vous réserver :</p>
-      <ul>
-        <li><b>Un espace de la salle</b>, avec tables regroupées, pour un repas de groupe.</li>
-        <li><b>L'étage</b>, avec son bar, ses tables hautes et ses fléchettes, pour une soirée.</li>
-        <li><b>Le BUFFALO en entier</b>, pour vos grands événements.</li>
-      </ul>
-      <p>Diffusion d'un match au choix, formule repas ou cocktail : dites-nous ce que vous imaginez, nous vous rappelons avec une proposition et un devis.</p>
-      <p><a class="btn ghost sm" href="tel:+687322333">Appeler le 32 23 33</a></p>
-    </div>
-    <form class="card" id="grpForm" novalidate>
-      <h3 style="font-family:var(--display);font-size:34px;text-transform:uppercase;margin:0 0 12px;line-height:1">Demander un devis</h3>
-      <div class="row2">
-        <div class="fg"><label for="g-nom">Nom</label><input id="g-nom" autocomplete="name" required></div>
-        <div class="fg"><label for="g-tel">Téléphone</label><input id="g-tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="6 chiffres" required></div>
-      </div>
-      <div class="fg"><label for="g-mail">E-mail (facultatif)</label><input id="g-mail" type="email" autocomplete="email"></div>
-      <div class="row2">
-        <div class="fg"><label for="g-type">Type de demande</label><select id="g-type"><option>Repas de groupe</option><option>Privatisation de l'étage</option><option>Privatisation complète</option><option>Autre événement</option></select></div>
-        <div class="fg"><label for="g-formule">Formule</label><select id="g-formule"><option value="">À définir ensemble</option><option>Coup d'envoi (3 500 F)</option><option>Mi-temps (4 900 F)</option><option>Finale (6 900 F)</option></select></div>
-      </div>
-      <div class="row2">
-        <div class="fg"><label for="g-date">Date souhaitée</label><input id="g-date" type="date"></div>
-        <div class="fg"><label for="g-moment">Moment</label><select id="g-moment"><option>Soir</option><option>Midi</option><option>Matin</option><option>Après-midi</option></select></div>
-      </div>
-      <div class="fg"><label for="g-nb">Nombre de personnes</label><input id="g-nb" type="number" inputmode="numeric" min="15" max="400" value="15"></div>
-      <div class="fg"><label for="g-msg">Votre projet (facultatif)</label><textarea id="g-msg" maxlength="600" placeholder="Occasion, match à diffuser, budget, questions…"></textarea></div>
-      <div id="g-out" aria-live="polite"></div>
-      <button class="btn" type="submit" id="g-send" style="width:100%">Envoyer ma demande</button>
-      <p class="note">Nous vous rappelons pour confirmer. Vos coordonnées servent uniquement à traiter cette demande.</p>
-    </form>
-  </div>
+  <p class="note">Viandes servies avec deux accompagnements et une sauce au choix. Prix par personne en francs CFP, TGC incluse.</p>
 </div></section>
 
-<section id="infos"><div class="wrap">
+<section id="sport"><div class="wrap">
+  <p class="eyebrow">Sport en direct</p>
+  <h2 class="d">Les soirs de match</h2>
+  <p class="intro">Les grandes affiches passent sur nos écrans. Horaires à l'heure de Nouméa ; pour les matchs du matin, on ouvre plus tôt.</p>
+  <div class="prog" id="prog"></div>
+  <div class="more"><button class="btn ghost sm" id="moreBtn" hidden>Voir la suite du programme</button></div>
+  <p class="note">Programme indicatif, sous réserve de diffusion et de changement d'horaire par les organisateurs.</p>
+</div></section>
+
+<section id="infos" class="alt"><div class="wrap">
+  <div class="fid">
+    <div><h3>Carte fidélité Pass Caillou</h3><p>Cumulez des points à chaque passage au BUFFALO et dans nos autres restaurants, puis profitez de vos avantages.</p></div>
+    <a class="btn" href="https://passcaillou.nc" target="_blank" rel="noopener">Ouvrir passcaillou.nc</a>
+  </div>
   <p class="eyebrow">Infos pratiques</p>
   <h2 class="d">Nous trouver</h2>
   <div class="infos">
     <div class="info"><h3>Adresse</h3><p>Centre commercial NOVA<br>Galerie de l'Hyper U, Païta</p><p class="muted">Deux entrées : côté food court et côté parking.</p></div>
-    <div class="info"><h3>Horaires de cuisine</h3><p>Tous les jours : 11h – 13h30 et 18h30 – 21h30</p><p>Petit-déjeuner : samedi et dimanche, 8h – 11h</p><p class="muted">Ouverture anticipée les matins de grands matchs.</p></div>
-    <div class="info"><h3>Réserver</h3><p><a class="big" href="tel:+687322333">32 23 33</a></p><p><a href="mailto:contact@buffalo.nc">contact@buffalo.nc</a></p><p><a href="reserver.html#reserver">Réserver en ligne</a> · <a href="reserver.html#compte">Carte fidélité</a></p></div>
+    <div class="info"><h3>Horaires de cuisine</h3><p>Tous les jours : 11h – 13h30 et 18h30 – 21h30</p><p>Petit-déjeuner : samedi et dimanche, 8h – 11h</p></div>
+    <div class="info"><h3>Réserver</h3><p><a class="big" href="tel:+687322333">32 23 33</a></p><p><a href="mailto:contact@buffalo.nc">contact@buffalo.nc</a></p><p><a href="reserver.html#reserver">Réserver en ligne</a></p></div>
   </div>
 </div></section>
 </main>
 
 <footer><div class="wrap">
-  BUFFALO Sports Bar · Centre commercial NOVA, Hyper U, Païta · Nouvelle-Calédonie<br>
+  BUFFALO · Centre commercial NOVA, Hyper U, Païta · Nouvelle-Calédonie<br>
   L'abus d'alcool est dangereux pour la santé, à consommer avec modération. · <a href="equipe.html">Espace équipe</a>
 </div></footer>
 
-<dialog id="viewer" aria-label="Agrandissement"><button class="x" id="viewerX" aria-label="Fermer">✕</button><img id="viewerImg" alt=""></dialog>
+<dialog id="viewer" aria-label="Agrandissement"><button class="x" id="viewerX" aria-label="Fermer">✕</button><div id="viewerBody"></div></dialog>
 
 <script>
 "use strict";
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const F = n => n == null ? "" : String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " F";
 
-/* ---------- Visionneuse ---------- */
+/* ---------- Visionneuse (photos et cartes en image) ---------- */
 const viewer = $("#viewer");
-function zoom(src, alt){ $("#viewerImg").src = src; $("#viewerImg").alt = alt || ""; viewer.showModal(); viewer.scrollTop = 0; }
+function zoom(list, alt){ $("#viewerBody").innerHTML = list.map(src => `<img src="${esc(src)}" alt="${esc(alt || "")}">`).join(""); viewer.showModal(); viewer.scrollTop = 0; }
 $("#viewerX").onclick = () => viewer.close();
-viewer.addEventListener("click", e => { if (e.target === viewer || e.target.id === "viewerImg") viewer.close(); });
+viewer.addEventListener("click", e => { if (e.target.id !== "viewerX") viewer.close(); });
 
 /* ---------- Photos du lieu (liste dans photos.js) ---------- */
 (function(){
   const ph = window.BUFFALO_PHOTOS || []; if (!ph.length) return;
   const g = $("#gallery"); g.hidden = false;
   g.innerHTML = ph.map((p,i) => `<button type="button" data-i="${i}" aria-label="Agrandir : ${esc(p.alt || "photo du BUFFALO")}"><img src="${esc(p.src)}" alt="${esc(p.alt || "")}" loading="lazy"></button>`).join("");
-  g.querySelectorAll("button").forEach(b => b.onclick = () => zoom(ph[+b.dataset.i].src, ph[+b.dataset.i].alt));
+  g.querySelectorAll("button").forEach(b => b.onclick = () => zoom([ph[+b.dataset.i].src], ph[+b.dataset.i].alt));
 })();
 
-/* ---------- Cartes ---------- */
-const CARTES = [
-  { id:"menu", label:"Le menu", alt:"Carte du BUFFALO : tapas, planches, entrées, plats, burgers, menu enfant et desserts", pages:["cartes/menu-1.jpg","cartes/menu-2.jpg"] },
-  { id:"boissons", label:"Les boissons", alt:"Carte des boissons du BUFFALO : cocktails, mocktails, bières, vins, spiritueux et softs", pages:["cartes/boissons-1.jpg","cartes/boissons-2.jpg","cartes/boissons-3.jpg","cartes/boissons-4.jpg"] },
-  { id:"petit-dej", label:"Petit-déjeuner", alt:"Carte du petit-déjeuner du BUFFALO, samedi et dimanche de 8h à 11h", pages:["cartes/petit-dej-1.jpg"] },
-  { id:"formules", label:"Formules groupes", alt:"Formules de groupe du BUFFALO à partir de 15 personnes : Coup d'envoi 3 500 F, Mi-temps 4 900 F, Finale 6 900 F", pages:["cartes/formules-1.jpg"] },
-];
-let carte = "menu";
-function drawCartes(){
-  $("#carteTabs").innerHTML = CARTES.map(c => `<button role="tab" aria-selected="${c.id === carte}" data-c="${c.id}">${c.label}</button>`).join("");
-  const c = CARTES.find(x => x.id === carte);
-  const el = $("#cartePages"); el.className = "pages" + (c.pages.length === 1 ? " one" : "");
-  el.innerHTML = c.pages.map((src,i) => `<button type="button" data-src="${src}" aria-label="Agrandir la page ${i + 1}"><img src="${src}" alt="${esc(c.alt)}${c.pages.length > 1 ? `, page ${i + 1} sur ${c.pages.length}` : ""}" loading="lazy" width="1074" height="1520"></button>`).join("");
-  el.querySelectorAll("button").forEach(b => b.onclick = () => zoom(b.dataset.src, c.alt));
-  $("#carteTabs").querySelectorAll("button").forEach(b => b.onclick = () => { carte = b.dataset.c; drawCartes(); });
+/* ---------- La carte (données dans carte.js) ---------- */
+const CARTE = window.BUFFALO_CARTE || [];
+const STARS = [["manger","Les burgers","Le Champion"],["manger","Les planches","La Big Planche BUFFALO"],["manger","Les plats","Entrecôte grillée 250 g"],["manger","Les entrées","Tartare de thon et crevettes"],["cocktails","Long drinks","Mojito"],["manger","Les desserts","La Brioche BUFFALO"]];
+let rub = CARTE[0]?.id;
+function findItem(r, g, n){ const G = CARTE.find(c => c.id === r)?.groups.find(x => x.t === g); const it = G?.items.find(i => i[0] === n); return it ? { it, G } : null; }
+$("#stars").innerHTML = STARS.map(([r,g,n]) => { const f = findItem(r,g,n); if (!f) return ""; return `<a class="star" href="#carte" data-r="${r}" data-g="${esc(g)}" style="text-decoration:none"><small>${esc(g)}</small><b>${esc(n)}</b><p>${esc(f.it[1])}</p><i>${F(f.it[2])}</i></a>`; }).join("");
+$("#stars").querySelectorAll("a").forEach(a => a.onclick = e => { e.preventDefault(); rub = a.dataset.r; drawCarte(a.dataset.g); });
+const gid = t => "g-" + t.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "-");
+function drawCarte(goto){
+  const c = CARTE.find(x => x.id === rub); if (!c) return;
+  $("#carteTabs").innerHTML = CARTE.map(x => `<button role="tab" aria-selected="${x.id === rub}" data-r="${x.id}">${esc(x.label)}</button>`).join("");
+  $("#carteTabs").querySelectorAll("button").forEach(b => b.onclick = () => { rub = b.dataset.r; drawCarte(); });
+  $("#carteChips").innerHTML = c.groups.length > 1 ? c.groups.map(g => `<a href="#${gid(g.t)}">${esc(g.t)}</a>`).join("") : "";
+  $("#carteList").innerHTML = c.groups.map((g,k) => {
+    const head = `<h3 id="${gid(g.t)}">${esc(g.t)}</h3>${g.s || g.cols ? `<div class="sub">${esc(g.s || "Prix en francs CFP")}</div>` : ""}`;
+    const body = g.cols
+      ? `<table class="ptable"><thead><tr><th></th>${g.cols.map(h => `<th scope="col">${esc(h)}</th>`).join("")}</tr></thead><tbody>${g.items.map(i => `<tr><td>${esc(i[0])}${i[1] ? `<small>${esc(i[1])}</small>` : ""}</td>${i[2].map(p => `<td>${p == null ? "–" : F(p).replace(" F", "")}</td>`).join("")}</tr>`).join("")}</tbody></table>`
+      : g.items.map(i => `<div class="dish"><b>${esc(i[0])}</b><i>${F(i[2])}</i>${i[1] ? `<span>${esc(i[1])}</span>` : ""}</div>`).join("");
+    return `<div class="grp" style="animation-delay:${k * 50}ms">${head}${body}${g.foot ? `<p class="foot">${esc(g.foot)}</p>` : ""}</div>`;
+  }).join("");
+  $("#carteSide").innerHTML = (c.img ? `<img src="${c.img}" alt="" loading="lazy">` : "") + (c.note ? `<p>${esc(c.note)}</p>` : "");
+  if (goto) document.getElementById(gid(goto))?.scrollIntoView({ block:"start" });
 }
-drawCartes();
+drawCarte();
+const PDFS = [["Le menu",["cartes/menu-1.jpg","cartes/menu-2.jpg"]],["Les boissons",["cartes/boissons-1.jpg","cartes/boissons-2.jpg","cartes/boissons-3.jpg","cartes/boissons-4.jpg"]],["Petit-déjeuner",["cartes/petit-dej-1.jpg"]],["Formules groupes",["cartes/formules-1.jpg"]]];
+PDFS.forEach(([l,pages]) => { const b = document.createElement("button"); b.className = "btn ghost sm"; b.type = "button"; b.textContent = l; b.onclick = () => zoom(pages, "Carte BUFFALO : " + l); $("#pdfs").appendChild(b); });
 
-/* ---------- Programme sport (données dans programme.js, heures UTC converties en heure de Nouméa) ---------- */
+/* ---------- Sport en direct (données dans programme.js, heures UTC converties en heure de Nouméa) ---------- */
 const DAYS = ["dim.","lun.","mar.","mer.","jeu.","ven.","sam."], MONTHS = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
-function toNC(d, t){ // -> { date:"YYYY-MM-DD", min, dow, day, month, year }
-  const x = new Date(d + "T" + (t || "12:00") + ":00Z"); if (t) x.setUTCHours(x.getUTCHours() + 11);
-  return { date: x.toISOString().slice(0,10), min: t ? x.getUTCHours() * 60 + x.getUTCMinutes() : null, dow: x.getUTCDay(), day: x.getUTCDate(), month: x.getUTCMonth(), year: x.getUTCFullYear() };
-}
+function toNC(d, t){ const x = new Date(d + "T" + (t || "12:00") + ":00Z"); if (t) x.setUTCHours(x.getUTCHours() + 11);
+  return { date: x.toISOString().slice(0,10), min: t ? x.getUTCHours() * 60 + x.getUTCMinutes() : null, dow: x.getUTCDay(), day: x.getUTCDate(), month: x.getUTCMonth(), year: x.getUTCFullYear() }; }
 const nowNC = (() => { const x = new Date(Date.now() + 11 * 3600e3); return { date: x.toISOString().slice(0,10), min: x.getUTCHours() * 60 + x.getUTCMinutes() }; })();
-const EVENTS = (window.BUFFALO_PROGRAMME || []).map(r => ({ nc: toNC(r[0], r[1]), sport: r[2], comp: r[3], ev: r[4], tbc: !!r[5], fr: !!r[6] }))
+const EVENTS = (window.BUFFALO_PROGRAMME || []).map(r => ({ nc: toNC(r[0], r[1]), sport: r[2], comp: r[3], ev: r[4], tbc: !!r[5] }))
   // à venir, et à une heure où le bar peut être ouvert (6h à minuit, heure de Nouméa)
   .filter(e => (e.nc.date > nowNC.date || (e.nc.date === nowNC.date && (e.nc.min === null || e.nc.min + 120 > nowNC.min))) && (e.nc.min === null || e.nc.min >= 360))
   .sort((a,b) => a.nc.date.localeCompare(b.nc.date) || (a.nc.min ?? 1e4) - (b.nc.min ?? 1e4));
 const hm = m => String(Math.floor(m / 60)).padStart(2,"0") + "h" + String(m % 60).padStart(2,"0");
-let sport = "Tous", shown = 12;
+let shown = 6;
 function drawProg(){
-  const sports = ["Tous", "France", ...new Set(EVENTS.map(e => e.sport))];
-  $("#sportChips").innerHTML = sports.map(s => `<button aria-pressed="${s === sport}" data-s="${esc(s)}">${s === "France" ? "France et clubs français" : esc(s)}</button>`).join("");
-  $("#sportChips").querySelectorAll("button").forEach(b => b.onclick = () => { sport = b.dataset.s; shown = 12; drawProg(); });
-  const list = EVENTS.filter(e => sport === "Tous" || (sport === "France" ? e.fr : e.sport === sport));
   let html = "", last = "";
-  for (const e of list.slice(0, shown)) {
+  for (const e of EVENTS.slice(0, shown)) {
     const mk = e.nc.year + "-" + e.nc.month;
     if (mk !== last) { html += `<div class="month">${MONTHS[e.nc.month]} ${e.nc.year}</div>`; last = mk; }
     const hr = e.nc.min === null ? `<div class="hr tbc">Horaire à confirmer</div>` : `<div class="hr">${hm(e.nc.min)}</div>`;
     const tag = e.nc.min !== null && e.nc.min < 600 ? `<span class="tag am">Matinale</span>` : e.tbc && e.nc.min !== null ? `<span class="tag">À confirmer</span>` : `<span></span>`;
     html += `<div class="ev"><div class="day"><small>${DAYS[e.nc.dow]}</small><b>${String(e.nc.day).padStart(2,"0")}</b></div>${hr}<div class="what"><small>${esc(e.sport)} · ${esc(e.comp)}</small><b>${esc(e.ev)}</b></div>${tag}</div>`;
   }
-  $("#prog").innerHTML = html || `<p class="muted">Le programme arrive bientôt. Suivez-nous sur Facebook pour les prochaines affiches.</p>`;
-  const mb = $("#moreBtn"); mb.hidden = list.length <= shown; mb.onclick = () => { shown += 20; drawProg(); };
+  $("#prog").innerHTML = html || `<p class="muted">Le programme arrive bientôt.</p>`;
+  const mb = $("#moreBtn"); mb.hidden = EVENTS.length <= shown; mb.onclick = () => { shown += 20; drawProg(); };
 }
 drawProg();
-(function(){ // prochaine affiche dans l'en-tête
-  const e = EVENTS.find(e => e.nc.min !== null); if (!e) return;
-  const when = e.nc.date === nowNC.date ? "Aujourd'hui" : DAYS[e.nc.dow] + " " + e.nc.day + " " + MONTHS[e.nc.month];
-  const n = $("#next"); n.hidden = false;
-  n.innerHTML = `<span class="live">Prochaine affiche</span><span><b>${esc(e.ev)}</b><br><span class="muted">${esc(e.comp)} · ${when} à ${hm(e.nc.min)}</span></span><a href="#programme">Tout le programme →</a>`;
-})();
 
-/* ---------- Demande de devis groupe ---------- */
+/* ---------- Demande de devis ---------- */
 const CFG = window.BUFFALO || {};
 async function rpc(fn, args){
   const r = await fetch(CFG.SUPABASE_URL + "/rest/v1/rpc/" + fn, { method:"POST", headers:{ apikey: CFG.SUPABASE_KEY, Authorization:"Bearer " + CFG.SUPABASE_KEY, "Content-Type":"application/json" }, body: JSON.stringify(args) });
@@ -380,12 +437,13 @@ $("#grpForm").addEventListener("submit", async e => {
   const fail = m => { out.innerHTML = `<div class="msg err">${esc(m)}</div>`; };
   if (v("#g-nom").length < 2) return fail("Indiquez votre nom.");
   if (v("#g-tel").replace(/\D/g,"").length < 6) return fail("Indiquez un numéro de téléphone à 6 chiffres.");
-  if (!(+v("#g-nb") >= 15)) return fail("Les formules de groupe sont proposées à partir de 15 personnes. Pour moins, réservez une table en ligne.");
+  if (!(+v("#g-nb") >= 15)) return fail("La privatisation et les formules de groupe sont proposées à partir de 15 personnes. Pour moins, réservez une table en ligne.");
   btn.disabled = true; btn.textContent = "Envoi…";
   try {
-    const res = await rpc("demande_groupe", { p_nom: v("#g-nom"), p_tel: v("#g-tel"), p_email: v("#g-mail") || null, p_date: v("#g-date") || null, p_moment: v("#g-moment"), p_personnes: Math.floor(+v("#g-nb")), p_type: v("#g-type"), p_formule: v("#g-formule") || null, p_message: v("#g-msg") || null });
+    const tel = v("#g-tel");
+    const res = await rpc("demande_groupe", { p_nom: v("#g-nom"), p_tel: tel, p_email: v("#g-mail") || null, p_date: v("#g-date") || null, p_moment: v("#g-moment"), p_personnes: Math.floor(+v("#g-nb")), p_type: v("#g-type"), p_formule: v("#g-formule") || null, p_message: v("#g-msg") || null });
     if (res && res.error) fail(res.error);
-    else { out.innerHTML = `<div class="msg ok">Merci ! Votre demande est bien arrivée. Nous vous rappelons au ${esc(v("#g-tel"))} pour en parler.</div>`; e.target.reset(); $("#g-nb").value = 15; }
+    else { out.innerHTML = `<div class="msg ok">Merci ! Votre demande est bien arrivée. Nous vous rappelons au ${esc(tel)} pour en parler.</div>`; e.target.reset(); $("#g-nb").value = 15; }
   } catch (err) { fail("L'envoi n'a pas abouti. Appelez-nous au 32 23 33 ou écrivez à contact@buffalo.nc."); }
   btn.disabled = false; btn.textContent = "Envoyer ma demande";
 });

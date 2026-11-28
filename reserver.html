@@ -126,7 +126,7 @@ footer{color:var(--muted);font-size:14px;border-top:1px solid var(--line);paddin
   </div>
 </header>
 <nav class="tabs" aria-label="Sections"><div class="wrap">
-  <a href="index.html">‹ Accueil</a><a href="#carte" data-v="carte">La carte</a><a href="#reserver" data-v="reserver">Réserver</a><a href="#compte" data-v="compte">Fidélité</a>
+  <a href="index.html">‹ Accueil</a><a href="#carte" data-v="carte">La carte</a><a href="#reserver" data-v="reserver">Réserver</a><a href="https://passcaillou.nc" target="_blank" rel="noopener">Carte fidélité</a>
 </div></nav>
 <main class="wrap" id="main"><div class="spin"></div></main>
 <footer><div class="wrap">BUFFALO Sports Bar · Centre commercial NOVA, Hyper U, Païta · Cuisine 11h–13h30 et 18h30–21h30, petit-déjeuner samedi et dimanche 8h–11h.<br>L'abus d'alcool est dangereux pour la santé, à consommer avec modération.</div></footer>
@@ -240,7 +240,7 @@ async function book(){
       <p style="text-transform:capitalize;font-size:20px;margin:16px 0 4px"><b>${dayLabel(r.date)}</b> à <b>${r.time.replace(":", "h")}</b> · ${r.covers} personne${r.covers > 1 ? "s" : ""}</p>
       <p class="muted" style="margin:14px 0 0">Votre référence, à garder pour modifier ou annuler :</p><div class="ref">${esc(r.ref)}</div>
       <p class="muted" style="font-size:14px">Un empêchement ? Annulez en ligne jusqu'à une heure avant, avec cette référence et votre numéro.</p>
-      ${TOKEN() ? "" : `<a class="btn ghost block" href="#compte" style="margin-top:10px">Créer ma carte fidélité</a>`}
+      ${TOKEN() ? "" : `<a class="btn ghost block" href="https://passcaillou.nc" target="_blank" rel="noopener" style="margin-top:10px">Créer ma carte fidélité</a>`}
       <a class="btn ghost block" href="#carte" style="margin-top:8px">Voir la carte</a></div>`;
   } catch(e) { msg.innerHTML = `<div class="msg err">${esc(e.message)}</div>`; go.disabled = false; }
 }
