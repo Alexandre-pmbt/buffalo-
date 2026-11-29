@@ -1,4 +1,5 @@
-// Carte BUFFALO affichée sur le site. Pour changer un prix ou un plat, modifier la ligne correspondante.
+// Carte BUFFALO affichée sur le site. Les boissons alcoolisées n'y figurent pas (publicité pour l'alcool interdite en Nouvelle-Calédonie, internet compris) : elles restent sur la carte en salle.
+// Pour changer un prix ou un plat, modifier la ligne correspondante.
 // Un plat : [nom, description, prix en F]. Prix null = non affiché. Un tableau de prix = plusieurs formats (voir "cols").
 window.BUFFALO_CARTE = [
   { id:"manger", label:"À manger", note:"Cuisine ouverte de 11h à 13h30 et de 18h30 à 21h30.", img:"img/burger.webp", groups:[
@@ -42,46 +43,10 @@ window.BUFFALO_CARTE = [
     { t:"Boissons chaudes", items:[ ["Expresso","",350],["Décaféiné","",350],["Thé ou infusion","",450],["Double expresso","",500],["Allongé","",500],["Café noisette","",500],["Cappuccino","",500],["Chocolat chaud","",500] ]},
     { t:"Jus & eau", items:[ ["San Pellegrino 50 cl","",450],["Jus Joker 25 cl","ACE, ananas, banane, multifruit, orange, pomme, poire",500],["San Pellegrino 75 cl","",600],["Jus de fruits frais","",900] ]}
   ]},
-  { id:"cocktails", label:"Cocktails", note:"Avec ou sans alcool.", img:"img/boi1.webp", groups:[
-    { t:"Mocktails", s:"Sans alcool", items:[
+  { id:"boissons", label:"Boissons sans alcool", note:"Cocktails sans alcool, softs et boissons chaudes.", img:"img/boi1.webp", groups:[
+    { t:"Cocktails sans alcool", items:[
       ["Virgin Mojito","Menthe, citron vert, sirop de canne, eau gazeuse",1000],["Virgin Piña","Ananas, crème de coco, citron vert",1000],["Fresh Basil","Basilic, pêche, ananas, ginger beer, citron vert",1000],
       ["Rosa Bonheur","Violette, banane, menthe, citron vert, girofle, baie rose",1000],["Aimé Panama","Ananas, coco, banane, mangue vanillée, miel, piment, citron vert",1000] ]},
-    { t:"Short drinks", items:[
-      ["Ti punch","Rhum agricole, citron vert, sirop de canne",1500],["Daïquiri","Rhum blanc, citron vert, sirop de canne",1500],["Margarita","Tequila, triple sec, citron vert",1500],
-      ["Caïpirinha","Cachaça, citron vert, sucre de canne",1600],["Cosmopolitan","Vodka, Cointreau, cranberry, citron vert",1600],["Mai Tai","Rhums blanc et ambré, triple sec, orgeat, citron vert",1600],
-      ["Espresso Martini","Vodka, liqueur de café, espresso, sirop de noisette",1700],["Negroni","Gin, Campari, vermouth rouge",1700],["Old Fashioned","Bourbon, sirop de canne, touche d'eau pétillante",1700] ]},
-    { t:"Long drinks", items:[
-      ["Cuba Libre","Rhum ambré, cola, citron vert",1600],["Sex on the Beach","Vodka, crème de pêche, jus d'orange, cranberry",1600],["Gin Fizz","Gin, citron vert, sirop de canne, eau pétillante",1600],
-      ["Moscow Mule","Vodka, ginger beer, citron vert",1700],["Mexican Mule","Tequila, ginger beer, citron vert",1700],["London Mule","Gin, ginger beer, citron vert",1700],["Dark & Stormy","Rhum ambré, ginger beer, citron vert",1700],
-      ["Mojito","Rhum, menthe fraîche, citron vert, sucre de canne, eau gazeuse",1800],["Piña Colada","Rhums blanc et ambré, liqueur de coco, crème de coco, ananas",1800],
-      ["Long Island Ice Tea","Vodka, gin, tequila, rhum, triple sec, citron vert, cola",1800],["Spritz","Prosecco, Aperol, Campari ou St Germain au choix, eau gazeuse",1800],
-      ["Porn Star Martini","Vodka, fruit de la passion, vanille, citron vert, prosecco",1800] ]}
-  ]},
-  { id:"bieres", label:"Bières", img:"img/boi2.webp", groups:[
-    { t:"Bières pression", cols:["25 cl","50 cl","Pichet 1,5 L","Girafe 3 L"], items:[
-      ["Number One (blonde)","",[500,1000,3000,6000]],["Number One citron","",[500,1000,3000,6000]],["Panaché / Monaco","",[500,1000,3000,6000]],
-      ["Havannah ambrée","",[600,1200,3600,7200]],["Havannah blanche","",[600,1200,3600,7200]],["Havannah IPA","",[600,1200,3600,7200]],["Picon bière","",[600,1200,3600,7200]] ]},
-    { t:"Bières bouteille 33 cl", items:[
-      ["Heineken","Blonde",1100],["Desperados","Blonde",1200],["Paix Dieu","Blonde",1500],["Chouffe","Blanche",1200],["Goudale","Ambrée",1200],["Petit Pas IPA","IPA",1200],
-      ["Kasteel Rouge","Rouge",1200],["Guinness","Brune",1500],["Smirnoff Ice","",1200] ]}
-  ]},
-  { id:"vins", label:"Vins & spiritueux", img:"img/boi3.webp", groups:[
-    { t:"Vins", cols:["Verre 12 cl","Bouteille 75 cl"], items:[
-      ["Chardonnay","Blanc",[900,4500]],["Petit Loup Chardonnay","Blanc",[900,4500]],["Petit Loup Sauvignon blanc","Blanc",[900,4500]],["Bordeaux moelleux, Domaine du Cheval Blanc","Blanc",[900,4500]],
-      ["Villa Maria Sauvignon blanc, Nouvelle-Zélande","Blanc",[null,6500]],
-      ["Côtes de Provence","Rosé",[900,4500]],["Pied dans l'eau","Rosé",[900,4500]],["Côtes de Provence Fleur de Prairie","Rosé",[null,6000]],
-      ["Bordeaux","Rouge",[900,4500]],["Petit Loup Pinot noir","Rouge",[900,4500]],["Château La Font Neuve, Médoc","Rouge",[1100,null]],["Les Enfants Terribles, Côtes du Rhône","Rouge",[1100,null]],["Château Pizay, Beaujolais","Rouge",[null,6500]],
-      ["Prosecco","Bulles",[1200,6000]],["Champagne Feuillatte Brut Réserve","Bulles",[1500,13000]],["Champagne Mumm Cordon Rouge","Bulles",[1800,10000]] ]},
-    { t:"Apéritifs & digestifs", items:[
-      ["Ricard 4 cl","",1100],["Porto Valdouro 5 cl","",1100],["Martini Bianco 6 cl","",1200],["Martini Rosso 6 cl","",1200],["Malibu 4 cl","",1200],["Limoncello 6 cl","",1200],["Get 27 6 cl","",1200],
-      ["Jägermeister 4 cl","",1300],["Jägermeister 4 cl + Red Bull 25 cl","",1600],["Cognac Comte Joseph Tête Rouge 5 cl","",1500],["Poire Williams A. Metz 5 cl","",1500],["Aelred Génépi 5 cl","",1800] ]},
-    { t:"Spiritueux", s:"4 cl", items:[
-      ["Bombay Original","Gin",1300],["Hendrick's","Gin",1700],["Cuerpo blanc","Rhum",1300],["Cuerpo ambré","Rhum",1300],["Plantation 3 Stars","Rhum",1400],["Plantation Original Dark","Rhum",1400],
-      ["Neisson blanc 50°","Rhum",1500],["Neisson brun ESB 50°","Rhum",1500],["Jack Daniel's","Whisky",1400],["Jack Daniel's Honey","Whisky",1400],["Jack Daniel's Gentleman","Whisky",1800],
-      ["Johnnie Walker Red Label","Whisky",1400],["Johnnie Walker Black Label","Whisky",1500],["Johnnie Walker Double Black Label","Whisky",1600],["Chivas 12 ans","Whisky",1700],
-      ["Absolut","Vodka",1400],["Absolut + Red Bull 25 cl","Vodka",1700],["Agavita Blanco","Tequila",1400],["Olmeca Altos Reposado","Tequila",1800] ]}
-  ]},
-  { id:"softs", label:"Softs & cafés", groups:[
     { t:"Softs", items:[
       ["Mont-Dore 50 cl","",300],["Mont-Dore 1,5 L","",600],["San Pellegrino 50 cl","",450],["San Pellegrino 75 cl","",600],["Sirop au choix","",200],
       ["Jus Joker 25 cl","ACE, ananas, banane, multifruit, orange, pomme, poire",500],["Jus de fruits frais","",900],["Pepsi Max 33 cl","",500],["7UP 33 cl","",500],

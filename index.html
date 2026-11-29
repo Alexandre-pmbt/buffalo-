@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <title>BUFFALO · Bar &amp; brasserie à Païta</title>
-<meta name="description" content="BUFFALO, bar et brasserie au centre commercial NOVA (Hyper U) à Païta : burgers, planches à partager, viandes grillées, cocktails, petit-déjeuner le week-end, mezzanine à privatiser et sport en direct. Réservation en ligne.">
+<meta name="description" content="BUFFALO, bar et brasserie au centre commercial NOVA (Hyper U) à Païta : burgers, planches à partager, viandes grillées, petit-déjeuner le week-end, mezzanine à privatiser et sport en direct sur écran géant. Réservation en ligne.">
 <meta property="og:title" content="BUFFALO · Bar &amp; brasserie à Païta">
 <meta property="og:description" content="La carte, la réservation en ligne, la mezzanine à privatiser et le sport en direct.">
 <meta property="og:type" content="website">
@@ -81,11 +81,11 @@ section .intro{max-width:44em;color:#d0d0d0;margin:0 0 24px}
 .alt{background:var(--paper)}
 
 /* Le lieu */
-.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px}
+.facts{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:24px}
 .fact{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
 .fact b{display:block;white-space:nowrap;font-family:var(--display);font-size:clamp(40px,10vw,54px);font-weight:600;line-height:.9;color:var(--red)}
 .fact span{font-weight:700;text-transform:uppercase;letter-spacing:.05em;font-size:16px}
-@media (max-width:760px){.facts{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:900px){.facts{grid-template-columns:repeat(2,1fr)}.facts .fact:first-child{grid-column:span 2}}
 .gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .gallery button{padding:0;border:0;background:none;cursor:zoom-in;border-radius:12px;overflow:hidden;aspect-ratio:4/3}
 .gallery button:first-child{grid-column:span 2;grid-row:span 2;aspect-ratio:auto}
@@ -225,13 +225,13 @@ dialog .x{position:fixed;top:12px;right:12px;z-index:2;background:#fff;color:#00
 <div class="hero" id="accueil"><div class="wrap">
   <div>
     <p class="eyebrow">Bar &amp; brasserie · Centre commercial NOVA · Païta</p>
-    <h1 class="d">On mange,<br>on trinque,<br>on <em>vibre.</em></h1>
-    <p class="lead">Burgers, planches à partager, viandes grillées et cocktails, sur deux niveaux. Le midi entre collègues, le soir entre amis, le week-end en famille dès le petit-déjeuner.</p>
+    <h1 class="d">On mange,<br>on partage,<br>on <em>vibre.</em></h1>
+    <p class="lead">Burgers, planches à partager, viandes grillées et desserts, sur deux niveaux, face à un écran géant de 5 m sur 3 m. Le midi entre collègues, le soir entre amis, le week-end en famille dès le petit-déjeuner.</p>
     <div class="cta">
       <a class="btn" href="reserver.html#reserver">Réserver une table</a>
       <a class="btn ghost" href="#carte">Voir la carte</a>
     </div>
-    <div class="hours"><span><b>Midi</b> 11h – 13h30</span><span><b>Soir</b> 18h30 – 21h30</span><span><b>Petit-déj</b> sam. et dim. 8h – 11h</span></div>
+    <div class="hours"><span><b>Midi</b> 11h – 13h30</span><span><b>Soir</b> 18h30 – 21h30</span><span><b>Petit-déj</b> sam. et dim. 8h – 11h</span><span><b>Bar</b> ouvert en continu</span></div>
   </div>
   <div class="pic"><img src="img/burger.webp" alt="Burger du BUFFALO" width="900" height="887"></div>
 </div></div>
@@ -239,23 +239,24 @@ dialog .x{position:fixed;top:12px;right:12px;z-index:2;background:#fff;color:#00
 <section id="carte"><div class="wrap">
   <p class="eyebrow">La carte</p>
   <h2 class="d">Qu'est-ce qui vous ferait plaisir ?</h2>
-  <p class="intro">Nos incontournables, puis toute la carte : choisissez une rubrique pour la parcourir.</p>
+  <p class="intro">Nos incontournables, puis la carte par rubrique. La carte complète du bar vous attend sur place.</p>
   <div class="stars" id="stars" aria-label="Nos incontournables"></div>
   <div class="tabs" role="tablist" aria-label="Rubriques de la carte" id="carteTabs"></div>
   <div class="chips" id="carteChips" aria-label="Aller à une partie de la rubrique"></div>
   <div class="cartebox"><div id="carteList"></div><aside id="carteSide"></aside></div>
-  <p class="note">Prix en francs CFP, TGC incluse. L'abus d'alcool est dangereux pour la santé, à consommer avec modération.</p>
+  <p class="note">Prix en francs CFP, TGC incluse.</p>
   <div class="pdfs" id="pdfs"><span class="muted" style="align-self:center;font-weight:600">Les cartes telles qu'en salle :</span></div>
 </div></section>
 
 <section id="lieu" class="alt"><div class="wrap">
   <p class="eyebrow">Le lieu</p>
   <h2 class="d">Deux niveaux, une seule ambiance</h2>
-  <p class="intro">Au rez-de-chaussée, le grand bar et la salle, à deux pas du food court. À l'étage, une mezzanine avec son propre bar, ses tables hautes et sa vue sur la salle. Des fléchettes aux deux étages, et des écrans pour les soirs de match.</p>
+  <p class="intro">Au rez-de-chaussée, le grand bar et ses tables hautes, à deux pas du food court. À l'étage, une mezzanine avec son propre bar, ses tables basses et sa vue sur la salle. Un écran géant haute définition de 5 m sur 3 m, visible de partout, et des fléchettes aux deux étages.</p>
   <div class="facts">
     <div class="fact"><b>220</b><span>places</span></div>
     <div class="fact"><b>2</b><span>niveaux, 2 bars</span></div>
-    <div class="fact"><b>7/7</b><span>cuisine midi et soir</span></div>
+    <div class="fact"><b>5 × 3 m</b><span>écran géant haute définition</span></div>
+    <div class="fact"><b>7/7</b><span>cuisine midi et soir, bar en continu</span></div>
     <div class="fact"><b>8h-11h</b><span>petit-déjeuner le week-end</span></div>
   </div>
   <div class="gallery" id="gallery" hidden></div>
@@ -270,9 +271,9 @@ dialog .x{position:fixed;top:12px;right:12px;z-index:2;background:#fff;color:#00
       <h3 class="t">Ce que vous avez là-haut</h3>
       <ul>
         <li><b>Votre propre bar</b>, à l'étage, pour vos invités.</li>
-        <li><b>Une 60aine de places</b>, entre tables à regrouper et tables hautes.</li>
+        <li><b>Une 60aine de places</b>, sur des tables basses à regrouper selon votre groupe.</li>
         <li><b>Les fléchettes</b> et la vue sur la salle.</li>
-        <li><b>Les écrans</b>, pour diffuser le match de votre choix.</li>
+        <li><b>L'écran géant de 5 m sur 3 m</b>, visible depuis l'étage, pour le match de votre choix.</li>
         <li><b>Une formule repas</b> à partir de 15 personnes, ou une proposition sur mesure.</li>
       </ul>
       <p>Dites-nous la date, le nombre d'invités et ce que vous imaginez : nous vous rappelons avec une proposition et un devis.</p>
@@ -331,7 +332,7 @@ dialog .x{position:fixed;top:12px;right:12px;z-index:2;background:#fff;color:#00
 <section id="sport"><div class="wrap">
   <p class="eyebrow">Sport en direct</p>
   <h2 class="d">Les soirs de match</h2>
-  <p class="intro">Les grandes affiches passent sur nos écrans. Horaires à l'heure de Nouméa ; pour les matchs du matin, on ouvre plus tôt.</p>
+  <p class="intro">Les grandes affiches passent sur notre écran géant haute définition de 5 m sur 3 m, visible de partout. Horaires à l'heure de Nouméa ; pour les matchs du matin, on ouvre plus tôt.</p>
   <div class="prog" id="prog"></div>
   <div class="more"><button class="btn ghost sm" id="moreBtn" hidden>Voir la suite du programme</button></div>
   <p class="note">Programme indicatif, sous réserve de diffusion et de changement d'horaire par les organisateurs.</p>
@@ -346,7 +347,7 @@ dialog .x{position:fixed;top:12px;right:12px;z-index:2;background:#fff;color:#00
   <h2 class="d">Nous trouver</h2>
   <div class="infos">
     <div class="info"><h3>Adresse</h3><p>Centre commercial NOVA<br>Galerie de l'Hyper U, Païta</p><p class="muted">Deux entrées : côté food court et côté parking.</p></div>
-    <div class="info"><h3>Horaires de cuisine</h3><p>Tous les jours : 11h – 13h30 et 18h30 – 21h30</p><p>Petit-déjeuner : samedi et dimanche, 8h – 11h</p></div>
+    <div class="info"><h3>Horaires</h3><p><b>Cuisine</b>, tous les jours : 11h – 13h30 et 18h30 – 21h30</p><p><b>Petit-déjeuner</b> : samedi et dimanche, 8h – 11h</p><p><b>Bar</b> : ouvert en continu. Dès 16h, tous les jours, on vous accueille pour un verre entre amis.</p></div>
     <div class="info"><h3>Réserver</h3><p><a class="big" href="tel:+687322333">322.333</a></p><p><a href="mailto:direction@buffalo.nc">direction@buffalo.nc</a></p><p><a href="reserver.html#reserver">Réserver en ligne</a></p></div>
   </div>
 </div></section>
@@ -354,7 +355,7 @@ dialog .x{position:fixed;top:12px;right:12px;z-index:2;background:#fff;color:#00
 
 <footer><div class="wrap">
   BUFFALO · Centre commercial NOVA, Hyper U, Païta · Nouvelle-Calédonie<br>
-  L'abus d'alcool est dangereux pour la santé, à consommer avec modération. · <a href="equipe.html">Espace équipe</a>
+  <a href="equipe.html">Espace équipe</a>
 </div></footer>
 
 <dialog id="viewer" aria-label="Agrandissement"><button class="x" id="viewerX" aria-label="Fermer">✕</button><div id="viewerBody"></div></dialog>
@@ -381,7 +382,7 @@ viewer.addEventListener("click", e => { if (e.target.id !== "viewerX") viewer.cl
 
 /* ---------- La carte (données dans carte.js) ---------- */
 const CARTE = window.BUFFALO_CARTE || [];
-const STARS = [["manger","Les burgers","Le Champion"],["manger","Les planches","La Big Planche BUFFALO"],["manger","Les plats","Entrecôte grillée 250 g"],["manger","Les entrées","Tartare de thon et crevettes"],["cocktails","Long drinks","Mojito"],["manger","Les desserts","La Brioche BUFFALO"]];
+const STARS = [["manger","Les burgers","Le Champion"],["manger","Les planches","La Big Planche BUFFALO"],["manger","Les plats","Entrecôte grillée 250 g"],["manger","Les entrées","Tartare de thon et crevettes"],["boissons","Cocktails sans alcool","Virgin Mojito"],["manger","Les desserts","La Brioche BUFFALO"]];
 let rub = CARTE[0]?.id;
 function findItem(r, g, n){ const G = CARTE.find(c => c.id === r)?.groups.find(x => x.t === g); const it = G?.items.find(i => i[0] === n); return it ? { it, G } : null; }
 $("#stars").innerHTML = STARS.map(([r,g,n]) => { const f = findItem(r,g,n); if (!f) return ""; return `<a class="star" href="#carte" data-r="${r}" data-g="${esc(g)}" style="text-decoration:none"><small>${esc(g)}</small><b>${esc(n)}</b><p>${esc(f.it[1])}</p><i>${F(f.it[2])}</i></a>`; }).join("");
@@ -404,7 +405,7 @@ function drawCarte(goto){
   if (goto) document.getElementById(gid(goto))?.scrollIntoView({ block:"start" });
 }
 drawCarte();
-const PDFS = [["Le menu",["cartes/menu-1.jpg","cartes/menu-2.jpg"]],["Les boissons",["cartes/boissons-1.jpg","cartes/boissons-2.jpg","cartes/boissons-3.jpg","cartes/boissons-4.jpg"]],["Petit-déjeuner",["cartes/petit-dej-1.jpg"]],["Formules groupes",["cartes/formules-1.jpg"]]];
+const PDFS = [["Le menu",["cartes/menu-1.jpg","cartes/menu-2.jpg"]],["Petit-déjeuner",["cartes/petit-dej-1.jpg"]],["Formules groupes",["cartes/formules-1.jpg"]]];
 PDFS.forEach(([l,pages]) => { const b = document.createElement("button"); b.className = "btn ghost sm"; b.type = "button"; b.textContent = l; b.onclick = () => zoom(pages, "Carte BUFFALO : " + l); $("#pdfs").appendChild(b); });
 
 /* ---------- Sport en direct (données dans programme.js, heures UTC converties en heure de Nouméa) ---------- */

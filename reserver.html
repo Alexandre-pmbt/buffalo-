@@ -126,10 +126,10 @@ footer{color:var(--muted);font-size:14px;border-top:1px solid var(--line);paddin
   </div>
 </header>
 <nav class="tabs" aria-label="Sections"><div class="wrap">
-  <a href="index.html">‹ Accueil</a><a href="#carte" data-v="carte">La carte</a><a href="#reserver" data-v="reserver">Réserver</a><a href="https://passcaillou.nc" target="_blank" rel="noopener">Carte fidélité</a>
+  <a href="index.html">‹ Accueil</a><a href="index.html#carte">La carte</a><a href="#reserver" data-v="reserver">Réserver</a><a href="https://passcaillou.nc" target="_blank" rel="noopener">Carte fidélité</a>
 </div></nav>
 <main class="wrap" id="main"><div class="spin"></div></main>
-<footer><div class="wrap">BUFFALO Sports Bar · Centre commercial NOVA, Hyper U, Païta · Cuisine 11h–13h30 et 18h30–21h30, petit-déjeuner samedi et dimanche 8h–11h.<br>L'abus d'alcool est dangereux pour la santé, à consommer avec modération.</div></footer>
+<footer><div class="wrap">BUFFALO Sports Bar · Centre commercial NOVA, Hyper U, Païta · Cuisine 11h–13h30 et 18h30–21h30, petit-déjeuner samedi et dimanche 8h–11h.</div></footer>
 
 <script>
 const CFG = window.BUFFALO;
@@ -152,7 +152,8 @@ const TOKEN = () => ls.get("buffalo_token");
 const VIEWS = { carte: viewCarte, reserver: viewReserver, compte: viewCompte };
 function route(){
   const v = (location.hash || "#reserver").slice(1);
-  const name = VIEWS[v] ? v : "carte";
+  if (v === "carte") { location.replace("index.html#carte"); return; }
+  const name = VIEWS[v] ? v : "reserver";
   document.querySelectorAll("nav.tabs a").forEach(a => a.dataset.v === name ? a.setAttribute("aria-current","page") : a.removeAttribute("aria-current"));
   VIEWS[name]();
   scrollTo({ top: 0 });
@@ -241,7 +242,7 @@ async function book(){
       <p class="muted" style="margin:14px 0 0">Votre référence, à garder pour modifier ou annuler :</p><div class="ref">${esc(r.ref)}</div>
       <p class="muted" style="font-size:14px">Un empêchement ? Annulez en ligne jusqu'à une heure avant, avec cette référence et votre numéro.</p>
       ${TOKEN() ? "" : `<a class="btn ghost block" href="https://passcaillou.nc" target="_blank" rel="noopener" style="margin-top:10px">Créer ma carte fidélité</a>`}
-      <a class="btn ghost block" href="#carte" style="margin-top:8px">Voir la carte</a></div>`;
+      <a class="btn ghost block" href="index.html#carte" style="margin-top:8px">Voir la carte</a></div>`;
   } catch(e) { msg.innerHTML = `<div class="msg err">${esc(e.message)}</div>`; go.disabled = false; }
 }
 const STATUS_TXT = { demande: "En attente de confirmation", confirmee: "Confirmée", annulee: "Annulée", refusee: "Refusée, merci de nous appeler", arrivee: "Vous êtes installés", terminee: "Terminée", noshow: "Non honorée" };
