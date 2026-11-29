@@ -126,6 +126,13 @@ section .intro{max-width:44em;color:#d0d0d0;margin:0 0 24px}
 .ptable td:first-child{text-align:left;font-family:var(--text);font-size:19px;font-weight:700;white-space:normal;padding-left:0;line-height:1.15}
 .ptable td small{display:block;font-weight:400;color:var(--muted);font-size:15px}
 @media (max-width:560px){.ptable td{font-size:20px;padding-left:6px}.ptable td:first-child{font-size:17px}.ptable th{white-space:normal;font-size:11px;padding-left:6px;line-height:1.1}}
+/* Rubrique petit-déjeuner : fond beige, comme la carte papier */
+#carte{transition:background-color .35s ease,color .35s ease}
+#carte.beige{background:#f6eedd;color:#1a1613;--ink:#1a1613;--line:#dccfb6;--muted:#6f6558;--card:#ffffff}
+#carte.beige .intro{color:#3d362e}
+#carte.beige .chips a{color:#3d362e}
+#carte.beige .star{background:#151515;border-color:#151515}
+#carte.beige :focus-visible{outline-color:#1a1613}
 .foot{font-size:16px;color:var(--muted);margin-top:8px}
 .note{font-size:16px;color:var(--muted);margin-top:14px}
 .pdfs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
@@ -382,6 +389,7 @@ $("#stars").querySelectorAll("a").forEach(a => a.onclick = e => { e.preventDefau
 const gid = t => "g-" + t.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "-");
 function drawCarte(goto){
   const c = CARTE.find(x => x.id === rub); if (!c) return;
+  $("#carte").classList.toggle("beige", rub === "petitdej");
   $("#carteTabs").innerHTML = CARTE.map(x => `<button role="tab" aria-selected="${x.id === rub}" data-r="${x.id}">${esc(x.label)}</button>`).join("");
   $("#carteTabs").querySelectorAll("button").forEach(b => b.onclick = () => { rub = b.dataset.r; drawCarte(); });
   $("#carteChips").innerHTML = c.groups.length > 1 ? c.groups.map(g => `<a href="#${gid(g.t)}">${esc(g.t)}</a>`).join("") : "";
