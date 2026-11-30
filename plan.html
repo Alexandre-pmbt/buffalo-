@@ -190,6 +190,38 @@ textarea{min-height:56px;resize:vertical}
 .grp h2{margin:0 0 8px}.grp .g{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;padding:10px 0;border-top:1px solid var(--line)}
 .grp .g.done{opacity:.55}.grp .g b{font-size:17px}.grp .g a{color:inherit;font-weight:700}
 #grpBtn.has{border-color:var(--red);color:#fff;background:rgba(227,35,43,.3)}
+.views{display:flex;gap:6px;margin:0 0 12px}
+.views button{flex:1;max-width:260px;padding:10px 14px 6px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-family:var(--display);font-size:24px;text-transform:uppercase;color:var(--muted);line-height:1}
+.views button[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:#fff}
+body.v-avenir .gauge,body.v-avenir .main,body.v-avenir #pending,body.v-avenir .datenav,body.v-avenir #todayBtn,body.v-avenir .ctl .seg,body.v-avenir #matchBtn{display:none}
+body:not(.v-avenir) #upcoming{display:none}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-bottom:8px}
+.cal .dow{text-align:center;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.cal button{min-height:74px;border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:6px 4px;text-align:center;line-height:1.05;display:flex;flex-direction:column;align-items:center;gap:2px}
+.cal button .n{font-family:var(--display);font-size:28px;line-height:.9}
+.cal button .m{font-size:11px;font-weight:700;text-transform:uppercase;color:var(--muted)}
+.cal button .c{font-size:13px;font-weight:700;border-radius:999px;padding:2px 7px;background:var(--red);color:#fff;white-space:nowrap}
+.cal button .p{font-size:12px;color:var(--muted);font-weight:600}
+.cal button.past{opacity:.35}
+.cal button.today{border-color:var(--cream)}
+.cal button.has{background:var(--card)}
+.cal button[aria-pressed="true"]{outline:3px solid var(--red);outline-offset:1px}
+.upbar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:14px 0 6px}
+.upbar h2{margin:0;flex:1;min-width:200px}
+.upday{font-family:var(--display);font-size:26px;text-transform:uppercase;color:var(--muted);margin:16px 0 6px;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline}
+.upday b{color:var(--cream);font-weight:600}
+.upday button{font-family:var(--text);font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;border:1px solid var(--line);border-radius:999px;padding:5px 12px;color:var(--cream)}
+.up{cursor:pointer;display:grid;grid-template-columns:74px minmax(0,1.2fr) minmax(0,1.4fr) auto;gap:6px 14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:6px;text-align:left;width:100%}
+.up .t{font-family:var(--display);font-size:32px;line-height:1}
+.up .who b{display:block;font-size:19px;line-height:1.1}
+.up .who a{color:var(--cream);font-weight:700;font-size:17px}
+.up .who .muted{font-size:14px}
+.up .tb{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.up .tb .k{font-weight:700;font-size:17px;margin-right:4px;white-space:nowrap}
+.up .tb span.c{border:1px solid var(--line);border-radius:8px;padding:3px 8px;font-weight:700;font-size:15px;white-space:nowrap;background:var(--panel)}
+.up .tb span.c small{font-weight:600;color:var(--muted);font-size:13px}
+.up .tb span.none{border-style:dashed;color:var(--amber)}
+@media (max-width:760px){.up{grid-template-columns:62px minmax(0,1fr) auto}.up .tb{grid-column:1 / -1}.up .t{font-size:27px}.cal button{min-height:64px}.cal button .p{display:none}}
 .alerts{display:flex;flex-direction:column;gap:8px}
 .alerts:not(:empty){margin-bottom:12px}
 .al{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;border-radius:12px;padding:10px 14px;border:2px solid var(--amber);background:var(--amber-soft);color:#ffe2ad}
@@ -233,10 +265,12 @@ textarea{min-height:56px;resize:vertical}
       <button class="match" id="matchBtn" aria-pressed="false"><span class="sw"></span>Soir de match</button>
     </div>
   </header>
+  <div class="views" role="group" aria-label="Affichage"><button id="vAvenir" aria-pressed="true">Réservations à venir</button><button id="vPlan" aria-pressed="false">Plan du jour</button></div>
   <div id="banner"></div>
   <div id="grpPanel" hidden></div>
   <div class="alerts" id="alerts" aria-live="assertive"></div>
   <div id="pending"></div>
+  <section id="upcoming" aria-label="Réservations à venir"></section>
   <section class="gauge" aria-label="Remplissage du service">
     <div><div class="big" id="gNum">0 / 212</div><div class="muted" style="font-size:13px" id="gLbl">couverts réservés</div></div>
     <div class="bar"><i id="gBar" style="width:0%"></i></div>
@@ -559,6 +593,58 @@ function drawGroupes(){
 }
 $("#grpBtn").onclick = e => { e.preventDefault(); grpOpen = !grpOpen; drawGroupes(); if (grpOpen) loadGroupes(); };
 
+/* ===================== Réservations à venir (calendrier + agenda), vue d'ouverture ===================== */
+S.view = "avenir"; S.up = null; S.upDay = null;
+let upT = null;
+async function loadUpcoming(){
+  clearTimeout(upT); if (!S.pin) return;
+  try { const d = await rpc("staff_resas_a_venir", { p_pin: S.pin, p_jours: 34 }); if (d) { S.up = d; if (S.view === "avenir") drawUpcoming(); } } catch(e) { if (S.up === null && S.view === "avenir") $("#upcoming").innerHTML = `<div class="msg err">Impossible de charger les réservations à venir. Vérifiez la connexion.</div>`; }
+  upT = setTimeout(loadUpcoming, 60000);
+}
+function setView(v){
+  S.view = v; document.body.classList.toggle("v-avenir", v === "avenir");
+  $("#vAvenir").setAttribute("aria-pressed", v === "avenir"); $("#vPlan").setAttribute("aria-pressed", v === "plan");
+  if (v === "avenir") { drawUpcoming(); loadUpcoming(); } else renderAll();
+}
+function tablesChips(r){ // une pastille par table, avec le nombre de personnes prévues dessus
+  const tb = r.tables || []; if (!tb.length) return `<span class="c none">Table à attribuer</span>`;
+  const ex = extOf(r), cap = tb.map(n => (TBY[n]?.s || 0) + (ex.includes(n) ? 2 : 0)); let left = +r.covers || 0;
+  const per = tb.map((n,i) => { const k = i === tb.length - 1 ? left : Math.min(cap[i], left); left -= k; return k; });
+  return tb.map((n,i) => `<span class="c">T${n} <small>${TBY[n]?.a || ""}</small> · ${per[i]} pers.</span>`).join(tb.length > 1 ? `<span class="muted" style="font-weight:700">+</span>` : "");
+}
+function drawUpcoming(){
+  const el = $("#upcoming"); if (!el) return;
+  if (S.up === null) { el.innerHTML = `<p class="muted">Chargement des réservations à venir…</p>`; return; }
+  const today = todayNC(), dow = (new Date(today + "T12:00:00Z").getUTCDay() + 6) % 7, start = addDays(today, -dow);
+  const by = {}; for (const r of S.up) (by[r.date] = by[r.date] || []).push(r);
+  const MO = ["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
+  let cal = ["lun","mar","mer","jeu","ven","sam","dim"].map(d => `<div class="dow">${d}</div>`).join("");
+  for (let i = 0; i < 35; i++) { const d = addDays(start, i), L = by[d] || [], cov = L.reduce((a,r) => a + (+r.covers || 0), 0), past = d < today;
+    cal += `<button data-d="${d}" class="${past ? "past" : ""} ${d === today ? "today" : ""} ${L.length ? "has" : ""}" aria-pressed="${S.upDay === d}" ${past ? "disabled" : ""} aria-label="${esc(dayLabel(d))} : ${L.length} réservation${L.length > 1 ? "s" : ""}, ${cov} personnes"><span class="m">${+d.slice(8) === 1 || i === 0 ? MO[+d.slice(5,7) - 1] : "&nbsp;"}</span><span class="n">${+d.slice(8)}</span>${L.length ? `<span class="c">${L.length} résa${L.length > 1 ? "s" : ""}</span><span class="p">${cov} pers.</span>` : ""}</button>`; }
+  const days = (S.upDay ? [S.upDay] : Object.keys(by).sort()).filter(d => d >= today);
+  const total = S.up.length, tcov = S.up.reduce((a,r) => a + (+r.covers || 0), 0);
+  let list = "";
+  for (const d of days) { const L = (by[d] || []).slice().sort((a,b) => a.time.localeCompare(b.time)); const cov = L.reduce((a,r) => a + (+r.covers || 0), 0);
+    list += `<div class="upday"><b>${d === today ? "Aujourd'hui · " : d === addDays(today, 1) ? "Demain · " : ""}${esc(dayLabel(d))}</b><span>${L.length} réservation${L.length > 1 ? "s" : ""} · ${cov} pers.</span><button data-plan="${d}">Voir le plan de ce jour</button></div>`;
+    list += L.length ? L.map(r => `<div class="up" role="button" tabindex="0" data-r="${esc(r.id)}" data-d="${r.date}"><span class="t">${esc(r.time)}</span>
+      <span class="who"><b>${esc(r.name)}</b>${r.phone ? `<a href="tel:${esc(String(r.phone).replace(/[^+\d]/g, ""))}" data-tel>${esc(r.phone)}</a>` : `<span class="muted">Pas de téléphone</span>`}${r.note ? `<span class="muted"> · ${esc(r.note)}</span>` : ""}</span>
+      <span class="tb"><span class="k">${r.covers} pers.</span>${tablesChips(r)}</span>
+      <span class="pill ${r.status}">${STATUS_LBL[r.status] || r.status}</span></div>`).join("") : `<p class="muted">Aucune réservation ce jour-là.</p>`; }
+  el.innerHTML = `<div class="cal">${cal}</div>
+    <div class="upbar"><h2 class="d">${S.upDay ? esc(dayLabel(S.upDay)) : "Toutes les réservations à venir"}</h2><span class="muted" style="font-weight:600">${total} réservation${total > 1 ? "s" : ""} · ${tcov} pers. sur 5 semaines</span>${S.upDay ? `<button class="btn ghost sm" id="upAll">Tout afficher</button>` : ""}<button class="btn primary sm" id="upNew">+ Réservation</button></div>
+    ${list || `<p class="muted">Aucune réservation à venir pour l'instant.</p>`}`;
+  el.querySelectorAll(".cal button[data-d]").forEach(b => b.onclick = () => { S.upDay = S.upDay === b.dataset.d ? null : b.dataset.d; drawUpcoming(); });
+  const ua = $("#upAll"); if (ua) ua.onclick = () => { S.upDay = null; drawUpcoming(); };
+  const goPlan = (d, id, time) => { S.date = d; $("#dateIn").value = d; S.mode = "list"; S.sel = null; S.pendingSel = id || null; if (time) { S.svc = svcOf(time); S.time = time; } setView("plan"); subscribeDay(); };
+  $("#upNew").onclick = () => { const d = S.upDay || today; S.date = d; $("#dateIn").value = d; setView("plan"); subscribeDay(); openForm({ date: d }); };
+  el.querySelectorAll("[data-plan]").forEach(b => b.onclick = () => goPlan(b.dataset.plan));
+  el.querySelectorAll("[data-tel]").forEach(a => a.onclick = e => e.stopPropagation());
+  el.querySelectorAll(".up").forEach(b => { const go = () => { const r = S.up.find(x => x.id === b.dataset.r); goPlan(b.dataset.d, b.dataset.r, r && r.time); }; b.onclick = go; b.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } }; });
+}
+$("#vAvenir").onclick = () => setView("avenir");
+$("#vPlan").onclick = () => setView("plan");
+document.body.classList.add("v-avenir");
+
 /* ===================== Jauge et en-tête ===================== */
 function svcResas(){ return S.resas.filter(r => svcOf(r.time) === S.svc); }
 function renderHeader(){
@@ -784,13 +870,13 @@ async function loadDay(){
     const d = await rpc("staff_resas", { p_pin: S.pin, p_date: date });
     if (d === null) { logout(); return; }
     if (my !== loadSeq || date !== S.date) return;
-    S.resas = d.resas; if (date === todayNC()) S.today = d.resas; S.day = d.jour || {}; S.pending = d.prochaines_demandes || []; S.pendingCount = d.demandes || 0; S.loaded = true;
+    S.resas = d.resas; if (date === todayNC()) S.today = d.resas; if (S.pendingSel) { if (S.resas.find(r => r.id === S.pendingSel)) { S.mode = "detail"; S.sel = S.pendingSel; } S.pendingSel = null; } S.day = d.jour || {}; S.pending = d.prochaines_demandes || []; S.pendingCount = d.demandes || 0; S.loaded = true;
     $("#banner").innerHTML = "";
     renderAll();
   } catch(e) { $("#banner").innerHTML = `<div class="banner">Connexion perdue, nouvel essai dans quelques secondes. (${esc(e.message)})</div>`; }
   pollT = setTimeout(loadDay, 10000);
 }
-function subscribeDay(){ S.loaded = false; S.resas = []; S.day = {}; renderAll(); loadDay(); loadToday(); loadGroupes(); }
+function subscribeDay(){ S.loaded = false; S.resas = []; S.day = {}; renderAll(); loadDay(); loadToday(); loadGroupes(); loadUpcoming(); }
 function renderPending(){
   const el = $("#pending"); if (!el) return;
   if (!S.pendingCount) { el.innerHTML = ""; return; }
@@ -803,7 +889,7 @@ const ss = { get(k){ try { return sessionStorage.getItem(k); } catch(e) { return
 let entry = "";
 function drawDots(){ $("#dots").innerHTML = Array.from({ length: Math.max(4, entry.length) }, (_,i) => `<i class="${i < entry.length ? "on" : ""}"></i>`).join(""); }
 function showLogin(){ $("#login").hidden = false; entry = ""; drawDots(); }
-function logout(){ ss.del("buffalo_pin"); S.pin = null; clearTimeout(pollT); clearTimeout(todayT); showLogin(); }
+function logout(){ ss.del("buffalo_pin"); S.pin = null; clearTimeout(pollT); clearTimeout(todayT); clearTimeout(upT); showLogin(); }
 async function submitPin(){
   $("#lmsg").textContent = "";
   if (entry.length < 4) { $("#lmsg").textContent = "4 chiffres minimum"; return; }
