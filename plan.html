@@ -779,7 +779,7 @@ function renderForm(){
       <div class="frow">
         <div class="fg"><label for="f-date">Date</label><input type="date" id="f-date" value="${d.date}"></div>
         <div class="fg"><label for="f-time">Heure d'arrivée</label><select id="f-time">${times}</select></div>
-        <div class="fg"><label for="f-dur">Durée</label><select id="f-dur">${[60,90,120,150,180,240].map(v => `<option value="${v}" ${v === d.dur ? "selected" : ""}>${v >= 60 ? Math.floor(v/60) + "h" + (v % 60 ? pad(v % 60) : "") : v + " min"}</option>`).join("")}</select></div>
+        <div class="fg"><label for="f-dur">Durée</label><select id="f-dur">${[60,90,120,150,180,240,300,360].map(v => `<option value="${v}" ${v === d.dur ? "selected" : ""}>${v >= 60 ? Math.floor(v/60) + "h" + (v % 60 ? pad(v % 60) : "") : v + " min"}</option>`).join("")}</select></div>
       </div>
       <div class="fg"><label for="f-note">Note (anniversaire, allergie, chaise bébé…)</label><textarea id="f-note">${esc(d.note)}</textarea></div>
       <div class="fg"><label for="f-pref">Zone souhaitée</label><select id="f-pref">${[["any","Indifférent"],["RDC","RDC"],["R+1","R+1"]].map(([v,l]) => `<option value="${v}" ${d.pref === v ? "selected" : ""}>${l}</option>`).join("")}</select></div>
