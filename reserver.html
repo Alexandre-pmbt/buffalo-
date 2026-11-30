@@ -38,8 +38,9 @@ header.site{padding-top:calc(16px + env(safe-area-inset-top, 0px))}
 @media (max-width:460px){.brand h1{font-size:32px}.brand img{width:62px}}
 .brand p{margin:2px 0 0;color:var(--muted);font-size:15px}
 nav.tabs{position:sticky;top:0;z-index:10;background:rgba(18,17,16,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);margin-top:14px}
-nav.tabs .wrap{display:flex;gap:6px;padding-block:10px}
-nav.tabs a{flex:1;text-align:center;padding:9px 6px 5px;border-radius:11px;background:var(--panel);border:1px solid var(--line);font-family:var(--display);font-size:22px;text-transform:uppercase;color:var(--muted);text-decoration:none}
+nav.tabs .wrap{display:flex;gap:6px;padding-block:10px;overflow-x:auto;scrollbar-width:none}
+nav.tabs .wrap::-webkit-scrollbar{display:none}
+nav.tabs a{flex:1 0 auto;white-space:nowrap;text-align:center;padding:9px 6px 5px;border-radius:11px;background:var(--panel);border:1px solid var(--line);font-family:var(--display);font-size:22px;text-transform:uppercase;color:var(--muted);text-decoration:none}
 nav.tabs a[aria-current="page"]{background:var(--red);border-color:var(--red);color:#fff}
 main{padding-block:18px 60px}
 h2.sec{font-size:40px;color:var(--red);margin:6px 0 4px}
@@ -107,6 +108,10 @@ textarea{min-height:64px;resize:vertical}
 .qrbox svg{width:136px;height:136px;display:block}
 @media (max-width:460px){.loyal{grid-template-columns:minmax(0,1fr)}.qrbox{justify-self:center;width:196px;height:196px}.qrbox svg{width:176px;height:176px}}
 .seg{display:flex;gap:6px;margin-bottom:12px}
+.kind{display:flex;gap:6px}
+.kind button{flex:1;padding:10px;border-radius:10px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit;font-weight:700;min-height:46px;cursor:pointer}
+.kind button[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:#fff}
+[hidden]{display:none!important}
 .seg button{flex:1;padding:9px;border-radius:11px;border:1px solid var(--line);font-weight:700;color:var(--muted)}
 .seg button[aria-pressed="true"]{border-color:var(--cream);color:var(--cream)}
 .hist{display:flex;flex-direction:column}
@@ -194,8 +199,10 @@ async function viewReserver(){
         <div class="fg"><label for="r-name">Nom</label><input type="text" id="r-name" autocomplete="name" value="${esc(R.me ? R.me.prenom + " " + R.me.nom : "")}"></div>
         <div class="fg"><label for="r-phone">Téléphone</label><input type="tel" id="r-phone" autocomplete="tel" inputmode="tel" placeholder="Ex. : 90 12 34" value="${esc(R.me?.telephone || "")}"></div>
       </div>
+      <div class="fg"><span class="lbl" id="r-kind-l">Vous réservez en tant que</span><div class="kind" role="group" aria-labelledby="r-kind-l"><button type="button" data-kind="particulier" aria-pressed="${R.kind !== "entreprise"}">Particulier</button><button type="button" data-kind="entreprise" aria-pressed="${R.kind === "entreprise"}">Entreprise</button></div></div>
+      <div class="fg" id="r-ent-box" ${R.kind === "entreprise" ? "" : "hidden"}><label for="r-ent">Nom de l'entreprise</label><input type="text" id="r-ent" autocomplete="organization" maxlength="80" value="${esc(R.ent || "")}"></div>
       <div class="fg"><label for="r-email">E-mail (facultatif)</label><input type="email" id="r-email" autocomplete="email" value="${esc(R.me?.email || "")}"></div>
-      <div class="fg"><label for="r-note">Une précision ? (anniversaire, chaise bébé, terrasse…)</label><textarea id="r-note" maxlength="300"></textarea></div>
+      <div class="fg"><label for="r-note">Une précision ? (anniversaire, chaise bébé…)</label><textarea id="r-note" maxlength="300"></textarea></div>
       <div id="r-msg"></div>
       <button class="btn primary block" type="submit" id="r-go">Réserver</button>
     </form></div>
@@ -230,10 +237,12 @@ async function loadSlots(){
 async function book(){
   const msg = $("#r-msg"), go = $("#r-go"); msg.innerHTML = "";
   if (!R.time) { msg.innerHTML = `<div class="msg err">Choisissez un horaire.</div>`; return; }
+  const ent = R.kind === "entreprise" ? ($("#r-ent")?.value || "").trim() : "";
+  if (R.kind === "entreprise" && !ent) { msg.innerHTML = `<div class="msg err">Indiquez le nom de l'entreprise, ou choisissez « Particulier ».</div>`; return; }
   go.disabled = true;
   try {
-    const r = await rpc("book_online", { p_date: R.date, p_time: R.time, p_covers: R.covers, p_name: $("#r-name").value, p_phone: $("#r-phone").value,
-      p_email: $("#r-email").value || null, p_note: $("#r-note").value || null, p_client_token: TOKEN() });
+    const r = await rpc("book_online_pro", { p_date: R.date, p_time: R.time, p_covers: R.covers, p_name: $("#r-name").value, p_phone: $("#r-phone").value,
+      p_email: $("#r-email").value || null, p_note: $("#r-note").value || null, p_client_token: TOKEN(), p_entreprise: ent || null });
     if (r.error) { msg.innerHTML = `<div class="msg err">${esc(r.error)}</div>`; go.disabled = false; return; }
     ls.set("buffalo_last_resa", JSON.stringify({ ref: r.ref, phone: $("#r-phone").value }));
     $("#main").innerHTML = `<div class="panel done">
@@ -325,6 +334,10 @@ async function viewCompte(){
 }
 
 route();
+document.addEventListener("click", e => { const b = e.target.closest("[data-kind]"); if (!b) return;
+  R.kind = b.dataset.kind; document.querySelectorAll("[data-kind]").forEach(x => x.setAttribute("aria-pressed", x === b));
+  const box = document.getElementById("r-ent-box"); if (box) { box.hidden = R.kind !== "entreprise"; if (R.kind === "entreprise") document.getElementById("r-ent").focus(); } });
+document.addEventListener("input", e => { if (e.target.id === "r-ent") R.ent = e.target.value; });
 </script>
 </body>
 </html>
