@@ -221,7 +221,7 @@ body:not(.v-avenir) #upcoming{display:none}
 .up .tb span.c{border:1px solid var(--line);border-radius:8px;padding:3px 8px;font-weight:700;font-size:15px;white-space:nowrap;background:var(--panel)}
 .up .tb span.c small{font-weight:600;color:var(--muted);font-size:13px}
 .up .tb span.none{border-style:dashed;color:var(--amber)}
-@media (max-width:760px){.up{grid-template-columns:62px minmax(0,1fr) auto}.up .tb{grid-column:1 / -1}.up .t{font-size:27px}.cal button{min-height:64px}.cal button .p{display:none}}
+@media (max-width:760px){.up{grid-template-columns:62px minmax(0,1fr) auto}.up .tb{grid-column:1 / -1}.up .t{font-size:27px}.cal button{min-height:64px}.cal button .p,.cal button .c .lg{display:none}.up .pill{grid-row:1;grid-column:3;justify-self:end}}
 .alerts{display:flex;flex-direction:column;gap:8px}
 .alerts:not(:empty){margin-bottom:12px}
 .al{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;border-radius:12px;padding:10px 14px;border:2px solid var(--amber);background:var(--amber-soft);color:#ffe2ad}
@@ -620,7 +620,7 @@ function drawUpcoming(){
   const MO = ["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
   let cal = ["lun","mar","mer","jeu","ven","sam","dim"].map(d => `<div class="dow">${d}</div>`).join("");
   for (let i = 0; i < 35; i++) { const d = addDays(start, i), L = by[d] || [], cov = L.reduce((a,r) => a + (+r.covers || 0), 0), past = d < today;
-    cal += `<button data-d="${d}" class="${past ? "past" : ""} ${d === today ? "today" : ""} ${L.length ? "has" : ""}" aria-pressed="${S.upDay === d}" ${past ? "disabled" : ""} aria-label="${esc(dayLabel(d))} : ${L.length} réservation${L.length > 1 ? "s" : ""}, ${cov} personnes"><span class="m">${+d.slice(8) === 1 || i === 0 ? MO[+d.slice(5,7) - 1] : "&nbsp;"}</span><span class="n">${+d.slice(8)}</span>${L.length ? `<span class="c">${L.length} résa${L.length > 1 ? "s" : ""}</span><span class="p">${cov} pers.</span>` : ""}</button>`; }
+    cal += `<button data-d="${d}" class="${past ? "past" : ""} ${d === today ? "today" : ""} ${L.length ? "has" : ""}" aria-pressed="${S.upDay === d}" ${past ? "disabled" : ""} aria-label="${esc(dayLabel(d))} : ${L.length} réservation${L.length > 1 ? "s" : ""}, ${cov} personnes"><span class="m">${+d.slice(8) === 1 || i === 0 ? MO[+d.slice(5,7) - 1] : "&nbsp;"}</span><span class="n">${+d.slice(8)}</span>${L.length ? `<span class="c">${L.length}<span class="lg"> résa${L.length > 1 ? "s" : ""}</span></span><span class="p">${cov} pers.</span>` : ""}</button>`; }
   const days = (S.upDay ? [S.upDay] : Object.keys(by).sort()).filter(d => d >= today);
   const total = S.up.length, tcov = S.up.reduce((a,r) => a + (+r.covers || 0), 0);
   let list = "";
