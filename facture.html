@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Factures · BUFFALO</title>
+<link rel="icon" href="logo_on_dark.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Teko:wght@500;600&family=Barlow+Condensed:wght@400;500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<style>
+:root{--bg:#121110;--panel:#1b1918;--card:#24201e;--line:#3a332f;--red:#e3232b;--red-soft:rgba(227,35,43,.2);--cream:#f6eedd;--muted:#a99f93;--green:#3fae63;--amber:#e9a53a;
+  --display:"Teko","Arial Narrow",sans-serif;--text:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;--doc:"Barlow",Arial,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--cream)}
+body{font-family:var(--text);font-size:18px;line-height:1.35}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--cream);outline-offset:2px}
+[hidden]{display:none!important}
+.wrap{max-width:1100px;margin:0 auto;padding:14px 16px 60px}
+.d{font-family:var(--display);font-weight:600;text-transform:uppercase;line-height:.95;margin:0}
+.muted{color:var(--muted)}
+header{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-bottom:12px}
+header img{height:46px}
+header h1{font-size:40px;flex:1;min-width:160px}
+.navlinks{display:flex;flex-wrap:wrap;gap:6px}
+.navlinks a,.navlinks button{border:1px solid var(--line);background:none;border-radius:999px;padding:6px 12px;font-weight:700;color:var(--muted);text-decoration:none}
+.tabs{display:flex;gap:6px;margin-bottom:14px;overflow-x:auto}
+.tabs button{flex:1 0 auto;padding:10px 14px 6px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-family:var(--display);font-size:23px;text-transform:uppercase;color:var(--muted);line-height:1}
+.tabs button[aria-selected="true"]{background:var(--red);border-color:var(--red);color:#fff}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media screen and (max-width:640px){.sheet{padding:18px 14px;font-size:12px}.sheet h3{font-size:34px}.sheet th,.sheet td{padding:6px 4px}.sheet .top img{height:54px}.sheet th{font-size:9.5px;letter-spacing:.02em}}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:460px){.row2{grid-template-columns:1fr}}
+.fg{margin-bottom:11px}
+label,.lbl{display:block;font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:13px;color:var(--muted);margin-bottom:4px}
+input,select,textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:46px;font-size:18px;color-scheme:dark}
+textarea{min-height:70px;resize:vertical}
+.kind{display:flex;gap:6px}
+.kind button{flex:1;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:700;min-height:46px}
+.kind button[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:10px;padding:11px 18px;min-height:46px;font-family:var(--display);font-size:23px;text-transform:uppercase;line-height:1;background:var(--red);color:#fff;text-decoration:none}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--cream)}
+.btn.sm{font-size:19px;padding:7px 12px;min-height:38px}
+.btn:disabled{opacity:.5}
+.msg{border-radius:10px;padding:10px 12px;margin:10px 0;font-weight:600}
+.msg.err{background:var(--red-soft);border:1px solid var(--red)}
+.msg.ok{background:rgba(63,174,99,.16);border:1px solid var(--green)}
+.msg.warn{background:rgba(233,165,58,.16);border:1px solid var(--amber)}
+h2.d{font-size:30px;margin-bottom:10px}
+.lines .ln{display:grid;grid-template-columns:130px minmax(0,1fr) 44px;gap:8px;margin-bottom:8px;align-items:center}
+.lines .ln button{height:46px;border:1px solid var(--line);border-radius:10px;background:none;font-size:20px}
+.tot{display:grid;grid-template-columns:1fr auto;gap:2px 16px;margin:10px 0;font-size:19px}
+.tot b{font-family:var(--display);font-size:30px;line-height:1}
+.tot span:nth-child(even),.tot b{text-align:right}
+.list .it{display:grid;grid-template-columns:150px minmax(0,1fr) auto auto;gap:6px 14px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.list .it b.n{font-family:var(--display);font-size:24px;line-height:1}
+.list .it.off{opacity:.55}
+@media (max-width:640px){.list .it{grid-template-columns:1fr auto}.list .it .who{grid-column:1 / -1;grid-row:2}}
+.pill{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;border-radius:6px;padding:2px 7px;background:var(--red-soft);color:#ffd5d7}
+
+/* Connexion */
+#login{position:fixed;inset:0;background:var(--bg);display:grid;place-items:center;padding:20px;z-index:50}
+#login form{width:min(340px,100%);text-align:center}
+#login img{height:90px;margin:0 auto 12px}
+#login input{text-align:center;font-size:30px;letter-spacing:.4em}
+
+/* La facture elle-même : feuille blanche, lisible à l'écran et à l'impression */
+.sheet{max-width:100%;overflow-x:auto;background:#fff;color:#16130f;border-radius:6px;padding:34px 36px;font-family:var(--doc);font-size:14px;line-height:1.45;position:relative;overflow:hidden}
+.sheet .top{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;margin-bottom:26px}
+.sheet .top img{height:74px}
+.sheet .vend{text-align:right;font-size:12.5px;color:#3d362e}
+.sheet .vend b{font-size:15px;color:#16130f}
+.sheet h3{font-family:var(--display);font-size:42px;font-weight:600;text-transform:uppercase;line-height:.9;margin:0;color:#e3232b}
+.sheet .meta{display:flex;justify-content:space-between;gap:20px;margin:6px 0 24px;flex-wrap:wrap}
+.sheet .meta dl{margin:0;display:grid;grid-template-columns:auto auto;gap:2px 14px}
+.sheet .meta dt{color:#6f6558}.sheet .meta dd{margin:0;font-weight:600}
+.sheet .cli{border:1px solid #d9cfbd;border-radius:8px;padding:10px 14px;min-width:230px;max-width:320px}
+.sheet .cli small{display:block;text-transform:uppercase;letter-spacing:.08em;font-size:10.5px;color:#6f6558;font-weight:700}
+.sheet table{width:100%;border-collapse:collapse;margin-bottom:16px}
+.sheet th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:#6f6558;border-bottom:2px solid #16130f;padding:6px 8px}
+.sheet td{padding:9px 8px;border-bottom:1px solid #e6dccb;vertical-align:top}
+.sheet th.r,.sheet td.r{text-align:right;white-space:nowrap}
+.sheet .sum{margin-left:auto;width:min(300px,100%)}
+.sheet .sum td{border:0;padding:4px 8px}
+.sheet .sum tr.ttc td{border-top:2px solid #16130f;font-weight:700;font-size:18px;padding-top:8px}
+.sheet .pay{margin-top:14px;font-weight:600}
+.sheet .foot{margin-top:26px;padding-top:12px;border-top:1px solid #d9cfbd;font-size:11.5px;color:#6f6558}
+.sheet .void{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--display);font-size:110px;color:rgba(227,35,43,.22);transform:rotate(-24deg);pointer-events:none;text-transform:uppercase}
+.preview-bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+@media print{
+  @page{size:A4;margin:14mm}
+  html,body{background:#fff}
+  body>*:not(#printRoot){display:none!important}
+  #printRoot{display:block!important}
+  .sheet{border-radius:0;padding:0;font-size:12.5pt}
+}
+#printRoot{display:none}
+</style>
+</head>
+<body>
+
+<div id="login"><form id="loginForm">
+  <img src="logo_on_dark.png" alt="BUFFALO">
+  <h1 class="d" style="font-size:38px;margin-bottom:10px">Factures</h1>
+  <label for="pin">Code PIN équipe</label>
+  <input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="8">
+  <div id="loginMsg" aria-live="polite"></div>
+  <button class="btn" style="width:100%;margin-top:12px">Entrer</button>
+</form></div>
+
+<div class="wrap" id="app" hidden>
+  <header>
+    <img src="logo_on_dark.png" alt="">
+    <h1 class="d">Factures</h1>
+    <nav class="navlinks"><a href="plan.html">Réservations</a><a href="equipe.html">Cuisine / bar</a><button id="out">Quitter</button></nav>
+  </header>
+  <div class="tabs" role="tablist"><button role="tab" data-t="new" aria-selected="true">Nouvelle facture</button><button role="tab" data-t="list" aria-selected="false">Factures émises</button><button role="tab" data-t="cfg" aria-selected="false">Réglages</button></div>
+  <div id="view"></div>
+</div>
+<div id="printRoot"></div>
+
+<script>
+"use strict";
+const CFG = window.BUFFALO || {};
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const F = n => String(Math.round(+n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " F";
+const todayNC = () => new Intl.DateTimeFormat("en-CA", { timeZone:"Pacific/Noumea" }).format(new Date());
+const dfr = d => { const [y,m,j] = String(d).slice(0,10).split("-"); return `${j}/${m}/${y}`; };
+const dfrTs = t => new Intl.DateTimeFormat("fr-FR", { timeZone:"Pacific/Noumea", day:"2-digit", month:"2-digit", year:"numeric" }).format(new Date(t));
+const ss = { get(k){ try { return sessionStorage.getItem(k); } catch(e) { return null; } }, set(k,v){ try { sessionStorage.setItem(k,v); } catch(e) {} }, del(k){ try { sessionStorage.removeItem(k); } catch(e) {} } };
+async function rpc(fn, args = {}){
+  const r = await fetch(`${CFG.SUPABASE_URL}/rest/v1/rpc/${fn}`, { method:"POST", headers:{ apikey: CFG.SUPABASE_KEY, "Content-Type":"application/json" }, body: JSON.stringify(args) });
+  const j = await r.json().catch(() => null);
+  if (!r.ok) { const m = String(j?.message || "Connexion impossible"); throw new Error(m.replace(/^.*?ERROR:\s*(P0001:\s*)?/, "")); }
+  return j;
+}
+const RATES = [3, 6, 11, 22, 0];
+const S = { pin: null, tab: "new", cfg: null, list: null, q: "", shown: null, draft: null };
+const blank = () => ({ date_repas: todayNC(), client_type: "particulier", client_nom: "", client_entreprise: "", client_adresse: "", client_ridet: "", couverts: 2, ticket_ref: "", paiement: "Carte bancaire", note: "", lignes: [{ taux: "", ttc: "" }] });
+
+/* ---------- Connexion ---------- */
+async function enter(pin){
+  const ok = await rpc("staff_login", { p_pin: pin });
+  if (!ok) throw new Error("Code incorrect.");
+  S.pin = pin; ss.set("buffalo_pin", pin); $("#login").hidden = true; $("#app").hidden = false;
+  S.cfg = await rpc("staff_facture_config", { p_pin: S.pin }); S.draft = blank(); draw();
+}
+$("#loginForm").addEventListener("submit", async e => { e.preventDefault(); $("#loginMsg").innerHTML = "";
+  try { await enter($("#pin").value.trim()); } catch (err) { $("#loginMsg").innerHTML = `<div class="msg err">${esc(err.message)}</div>`; $("#pin").value = ""; } });
+$("#out").onclick = () => { ss.del("buffalo_pin"); location.reload(); };
+(async () => { const p = ss.get("buffalo_pin"); if (p) { try { await enter(p); } catch(e) { ss.del("buffalo_pin"); } } else $("#pin").focus(); })();
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => { S.tab = b.dataset.t; S.shown = null; draw(); });
+
+/* ---------- La feuille de facture ---------- */
+function calc(lignes){ // même calcul que le serveur : HT = TTC / (1 + taux), arrondi au franc
+  const L = lignes.filter(l => l.taux !== "" && +l.ttc > 0).map(l => { const ttc = Math.round(+l.ttc), ht = Math.round(ttc / (1 + (+l.taux) / 100)); return { taux: +l.taux, ttc, ht, tgc: ttc - ht }; });
+  return { L, ht: L.reduce((a,l) => a + l.ht, 0), ttc: L.reduce((a,l) => a + l.ttc, 0) };
+}
+function sheet(f, v){
+  const byRate = {}; for (const l of f.lignes) { const k = l.taux; byRate[k] = byRate[k] || { taux: k, ht: 0, tgc: 0, ttc: 0 }; byRate[k].ht += l.ht; byRate[k].tgc += l.tgc; byRate[k].ttc += l.ttc; }
+  const rates = Object.values(byRate).sort((a,b) => a.taux - b.taux);
+  const des = `${esc(f.designation || "Repas")} du ${dfr(f.date_repas)}${f.couverts ? ` · ${f.couverts} couvert${f.couverts > 1 ? "s" : ""}` : ""}`;
+  return `<div class="sheet">${f.statut === "annulee" ? `<div class="void">Annulée</div>` : ""}
+    <div class="top"><img src="logo_on_light.png" alt="BUFFALO"><div class="vend"><b>${esc(v.raison_sociale)}</b><br>${esc(v.adresse)}${v.ridet ? `<br>RIDET : ${esc(v.ridet)}` : ""}${v.rcs ? `<br>RCS : ${esc(v.rcs)}` : ""}${v.telephone ? `<br>Tél. ${esc(v.telephone)}` : ""}${v.email ? ` · ${esc(v.email)}` : ""}</div></div>
+    <h3>Facture</h3>
+    <div class="meta"><dl><dt>Numéro</dt><dd>${esc(f.numero || "attribué à l'enregistrement")}</dd><dt>Date d'émission</dt><dd>${f.created_at ? dfrTs(f.created_at) : dfr(todayNC())}</dd><dt>Date du repas</dt><dd>${dfr(f.date_repas)}</dd>${f.ticket_ref ? `<dt>Ticket de caisse</dt><dd>${esc(f.ticket_ref)}</dd>` : ""}</dl>
+      <div class="cli"><small>Client</small>${f.client_entreprise ? `<b>${esc(f.client_entreprise)}</b><br>${esc(f.client_nom)}` : `<b>${esc(f.client_nom || "—")}</b>`}${f.client_adresse ? `<br>${esc(f.client_adresse)}` : ""}${f.client_ridet ? `<br>RIDET : ${esc(f.client_ridet)}` : ""}</div></div>
+    <table><thead><tr><th>Désignation</th><th class="r">Taux TGC</th><th class="r">Montant HT</th><th class="r">TGC</th><th class="r">Montant TTC</th></tr></thead><tbody>
+      ${rates.map((r,i) => `<tr><td>${i === 0 ? des : ""}</td><td class="r">${String(r.taux).replace(".", ",")} %</td><td class="r">${F(r.ht)}</td><td class="r">${F(r.tgc)}</td><td class="r">${F(r.ttc)}</td></tr>`).join("") || `<tr><td>${des}</td><td class="r">–</td><td class="r">–</td><td class="r">–</td><td class="r">–</td></tr>`}
+    </tbody></table>
+    <table class="sum"><tr><td>Total HT</td><td class="r">${F(f.total_ht)}</td></tr><tr><td>Total TGC</td><td class="r">${F(f.total_tgc)}</td></tr><tr class="ttc"><td>Total TTC</td><td class="r">${F(f.total_ttc)}</td></tr></table>
+    ${f.paiement ? `<p class="pay">Facture acquittée. Règlement : ${esc(f.paiement)}, le ${dfr(f.date_repas)}.</p>` : ""}
+    ${f.note ? `<p>${esc(f.note)}</p>` : ""}
+    <div class="foot">${esc(v.mention || "")}${f.statut === "annulee" ? `<br>Facture annulée le ${dfrTs(f.annulee_le)} : ${esc(f.motif_annulation || "")}` : ""}</div></div>`;
+}
+function draftAsFacture(){ const d = S.draft, c = calc(d.lignes); return { ...d, client_entreprise: d.client_type === "entreprise" ? d.client_entreprise : "", client_ridet: d.client_type === "entreprise" ? d.client_ridet : "", designation: "Repas", lignes: c.L, total_ht: c.ht, total_tgc: c.ttc - c.ht, total_ttc: c.ttc }; }
+function printSheet(f, v){ $("#printRoot").innerHTML = sheet(f, v); const t = document.title; document.title = f.numero ? `Facture ${f.numero}` : t; setTimeout(() => { window.print(); document.title = t; }, 60); }
+
+/* ---------- Écrans ---------- */
+function draw(){
+  document.querySelectorAll(".tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.t === S.tab));
+  if (S.shown) return drawShown();
+  if (S.tab === "new") drawNew(); else if (S.tab === "list") drawList(); else drawCfg();
+}
+function drawNew(){
+  const d = S.draft, ent = d.client_type === "entreprise";
+  $("#view").innerHTML = `<div class="grid">
+    <form class="panel" id="fNew" novalidate>
+      <h2 class="d">Le client</h2>
+      <div class="fg"><span class="lbl" id="kl">Type de client</span><div class="kind" role="group" aria-labelledby="kl"><button type="button" data-kind="particulier" aria-pressed="${!ent}">Particulier</button><button type="button" data-kind="entreprise" aria-pressed="${ent}">Entreprise</button></div></div>
+      <div class="fg" ${ent ? "" : "hidden"}><label for="c-ent">Nom de l'entreprise</label><input id="c-ent" data-k="client_entreprise" maxlength="120" value="${esc(d.client_entreprise)}"></div>
+      <div class="fg"><label for="c-nom">${ent ? "Nom de la personne" : "Nom et prénom du client"}</label><input id="c-nom" data-k="client_nom" maxlength="100" value="${esc(d.client_nom)}"></div>
+      <div class="fg"><label for="c-adr">Adresse (facultatif)</label><input id="c-adr" data-k="client_adresse" maxlength="240" value="${esc(d.client_adresse)}"></div>
+      <div class="fg" ${ent ? "" : "hidden"}><label for="c-rid">RIDET du client (facultatif)</label><input id="c-rid" data-k="client_ridet" maxlength="40" value="${esc(d.client_ridet)}"></div>
+      <h2 class="d" style="margin-top:16px">Le repas</h2>
+      <div class="row2">
+        <div class="fg"><label for="r-date">Date du repas</label><input id="r-date" type="date" data-k="date_repas" max="${todayNC()}" value="${esc(d.date_repas)}"></div>
+        <div class="fg"><label for="r-cov">Nombre de couverts</label><input id="r-cov" type="number" inputmode="numeric" min="1" data-k="couverts" value="${esc(d.couverts)}"></div>
+      </div>
+      <div class="row2">
+        <div class="fg"><label for="r-tk">N° du ticket de caisse</label><input id="r-tk" data-k="ticket_ref" maxlength="60" value="${esc(d.ticket_ref)}" placeholder="Recopié du ticket"></div>
+        <div class="fg"><label for="r-pay">Règlement</label><select id="r-pay" data-k="paiement">${["Carte bancaire","Espèces","Chèque","Virement","Paiement en ligne","Titres restaurant",""].map(p => `<option value="${p}" ${p === d.paiement ? "selected" : ""}>${p || "Ne pas indiquer"}</option>`).join("")}</select></div>
+      </div>
+      <span class="lbl">Montants TTC, par taux de TGC (comme sur le ticket de caisse)</span>
+      <div class="lines" id="lines">${d.lignes.map((l,i) => `<div class="ln"><select data-i="${i}" data-f="taux" aria-label="Taux de TGC, ligne ${i + 1}"><option value="">Taux…</option>${RATES.map(r => `<option value="${r}" ${String(l.taux) === String(r) ? "selected" : ""}>${r === 0 ? "Exonéré" : "TGC " + r + " %"}</option>`).join("")}</select><input type="number" inputmode="numeric" min="0" step="1" data-i="${i}" data-f="ttc" value="${esc(l.ttc)}" placeholder="Montant TTC en F" aria-label="Montant TTC, ligne ${i + 1}"><button type="button" data-del="${i}" aria-label="Supprimer la ligne ${i + 1}" ${d.lignes.length < 2 ? "disabled" : ""}>✕</button></div>`).join("")}</div>
+      <button type="button" class="btn ghost sm" id="addLn">+ Ajouter un taux</button>
+      <div class="tot" id="tot"></div>
+      <div class="fg"><label for="r-note">Mention libre (facultatif)</label><textarea id="r-note" data-k="note" maxlength="300" placeholder="Ex. : repas d'affaires">${esc(d.note)}</textarea></div>
+      <div id="nMsg" aria-live="polite"></div>
+      <button class="btn" style="width:100%" id="save">Enregistrer et numéroter la facture</button>
+      <p class="muted" style="font-size:14px;margin:8px 0 0">Une fois enregistrée, la facture reçoit son numéro et ne peut plus être modifiée, seulement annulée.</p>
+    </form>
+    <div><div class="preview-bar"><span class="lbl" style="margin:0;align-self:center">Aperçu</span></div><div id="prev"></div></div>
+  </div>`;
+  const refresh = () => { const f = draftAsFacture(); $("#prev").innerHTML = sheet(f, S.cfg); $("#tot").innerHTML = `<span>Total HT</span><span>${F(f.total_ht)}</span><span>TGC</span><span>${F(f.total_tgc)}</span><span>Total TTC</span><b>${F(f.total_ttc)}</b>`; };
+  $("#view").querySelectorAll("[data-k]").forEach(el => el.oninput = () => { d[el.dataset.k] = el.value; refresh(); });
+  $("#view").querySelectorAll("[data-kind]").forEach(b => b.onclick = () => { d.client_type = b.dataset.kind; drawNew(); });
+  $("#view").querySelectorAll("[data-f]").forEach(el => el.oninput = () => { d.lignes[+el.dataset.i][el.dataset.f] = el.value; refresh(); });
+  $("#view").querySelectorAll("[data-del]").forEach(b => b.onclick = () => { d.lignes.splice(+b.dataset.del, 1); drawNew(); });
+  $("#addLn").onclick = () => { d.lignes.push({ taux: "", ttc: "" }); drawNew(); };
+  $("#fNew").addEventListener("submit", async e => { e.preventDefault(); const msg = $("#nMsg"), c = calc(d.lignes), errs = [];
+    if (d.client_type === "entreprise" && d.client_entreprise.trim().length < 2) errs.push("Indiquez le nom de l'entreprise.");
+    if (d.client_nom.trim().length < 2) errs.push("Indiquez le nom du client.");
+    if (!d.date_repas) errs.push("Indiquez la date du repas.");
+    if (d.lignes.some(l => (+l.ttc > 0) !== (l.taux !== ""))) errs.push("Chaque ligne doit avoir un taux de TGC et un montant.");
+    if (!c.L.length) errs.push("Indiquez au moins un montant TTC avec son taux de TGC.");
+    if (errs.length) { msg.innerHTML = `<div class="msg err">${errs.join("<br>")}</div>`; return; }
+    $("#save").disabled = true;
+    try { const f = await rpc("staff_facture_create", { p_pin: S.pin, f: { ...d, lignes: c.L.map(l => ({ taux: l.taux, ttc: l.ttc })), designation: "Repas" } });
+      S.draft = blank(); S.list = null; S.shown = f; S.justCreated = true; draw(); }
+    catch (err) { msg.innerHTML = `<div class="msg err">${esc(err.message)}</div>`; $("#save").disabled = false; } });
+  refresh();
+  if (!S.cfg.ridet) $("#prev").insertAdjacentHTML("beforebegin", `<div class="msg warn">Le RIDET de la société n'est pas renseigné : ajoutez-le dans « Réglages » pour qu'il figure sur les factures.</div>`);
+}
+function drawShown(){
+  const f = S.shown;
+  $("#view").innerHTML = `${S.justCreated ? `<div class="msg ok">Facture ${esc(f.numero)} enregistrée.</div>` : ""}
+    <div class="preview-bar"><button class="btn" id="pr">Imprimer ou enregistrer en PDF</button><button class="btn ghost" id="bk">${S.tab === "new" ? "Nouvelle facture" : "‹ Retour à la liste"}</button>${f.statut === "emise" ? `<button class="btn ghost" id="cancel">Annuler cette facture</button>` : ""}</div>
+    <div id="cMsg" aria-live="polite"></div><div style="max-width:820px">${sheet(f, f.vendeur)}</div>`;
+  S.justCreated = false;
+  $("#pr").onclick = () => printSheet(f, f.vendeur);
+  $("#bk").onclick = () => { S.shown = null; draw(); };
+  const c = $("#cancel"); if (c) c.onclick = () => { $("#cMsg").innerHTML = `<div class="panel" style="margin-bottom:12px"><label for="motif">Motif de l'annulation</label><input id="motif" maxlength="200" placeholder="Ex. : erreur de montant, refaite sous un nouveau numéro"><div style="display:flex;gap:8px;margin-top:10px"><button class="btn sm" id="cOk">Confirmer l'annulation</button><button class="btn ghost sm" id="cNo">Ne pas annuler</button></div><div id="cErr"></div></div>`;
+    $("#motif").focus(); $("#cNo").onclick = () => { $("#cMsg").innerHTML = ""; };
+    $("#cOk").onclick = async () => { if ($("#motif").value.trim().length < 3) { $("#cErr").innerHTML = `<div class="msg err">Indiquez le motif de l'annulation.</div>`; return; } try { S.shown = await rpc("staff_facture_annuler", { p_pin: S.pin, p_id: f.id, p_motif: $("#motif").value }); S.list = null; draw(); } catch (err) { $("#cErr").innerHTML = `<div class="msg err">${esc(err.message)}</div>`; } }; };
+}
+async function drawList(){
+  $("#view").innerHTML = `<div class="panel"><div class="fg"><label for="q">Rechercher (numéro, client, entreprise)</label><input id="q" type="search" value="${esc(S.q)}"></div><div class="list" id="lst"><p class="muted">Chargement…</p></div></div>`;
+  let t = null; $("#q").oninput = e => { S.q = e.target.value; clearTimeout(t); t = setTimeout(load, 300); };
+  async function load(){
+    try { S.list = await rpc("staff_factures", { p_pin: S.pin, p_q: S.q || null }); } catch (err) { $("#lst").innerHTML = `<div class="msg err">${esc(err.message)}</div>`; return; }
+    $("#lst").innerHTML = S.list.length ? S.list.map(f => `<div class="it ${f.statut === "annulee" ? "off" : ""}"><b class="n">${esc(f.numero)}</b><span class="who"><b>${esc(f.client_entreprise || f.client_nom)}</b>${f.client_entreprise ? " · " + esc(f.client_nom) : ""}<br><span class="muted">Repas du ${dfr(f.date_repas)}${f.couverts ? " · " + f.couverts + " couv." : ""}${f.statut === "annulee" ? ' · <span class="pill">annulée</span>' : ""}</span></span><b style="white-space:nowrap">${F(f.total_ttc)}</b><button class="btn ghost sm" data-id="${esc(f.id)}">Ouvrir</button></div>`).join("") : `<p class="muted">Aucune facture${S.q ? " pour cette recherche" : " pour l'instant"}.</p>`;
+    $("#lst").querySelectorAll("[data-id]").forEach(b => b.onclick = () => { S.shown = S.list.find(x => x.id === b.dataset.id); draw(); });
+  }
+  load();
+}
+function drawCfg(){
+  const c = S.cfg;
+  $("#view").innerHTML = `<form class="panel" id="fCfg" style="max-width:640px"><h2 class="d">Coordonnées de la société sur les factures</h2>
+    <div class="fg"><label for="g-rs">Raison sociale</label><input id="g-rs" value="${esc(c.raison_sociale)}"></div>
+    <div class="fg"><label for="g-ad">Adresse</label><input id="g-ad" value="${esc(c.adresse)}"></div>
+    <div class="row2"><div class="fg"><label for="g-ri">RIDET</label><input id="g-ri" value="${esc(c.ridet || "")}"></div><div class="fg"><label for="g-rc">RCS (facultatif)</label><input id="g-rc" value="${esc(c.rcs || "")}"></div></div>
+    <div class="row2"><div class="fg"><label for="g-te">Téléphone</label><input id="g-te" value="${esc(c.telephone || "")}"></div><div class="fg"><label for="g-em">E-mail</label><input id="g-em" value="${esc(c.email || "")}"></div></div>
+    <div class="fg"><label for="g-me">Mention en bas de facture</label><textarea id="g-me" maxlength="400">${esc(c.mention || "")}</textarea></div>
+    <div id="gMsg" aria-live="polite"></div><button class="btn">Enregistrer</button>
+    <p class="muted" style="font-size:14px;margin:10px 0 0">Ces coordonnées s'appliquent aux prochaines factures. Les factures déjà émises gardent celles du jour de leur émission.</p></form>`;
+  $("#fCfg").addEventListener("submit", async e => { e.preventDefault(); const v = id => $(id).value;
+    try { S.cfg = await rpc("staff_facture_config", { p_pin: S.pin, p_set: { raison_sociale: v("#g-rs"), adresse: v("#g-ad"), ridet: v("#g-ri"), rcs: v("#g-rc"), telephone: v("#g-te"), email: v("#g-em"), mention: v("#g-me") } }); $("#gMsg").innerHTML = `<div class="msg ok">Réglages enregistrés.</div>`; }
+    catch (err) { $("#gMsg").innerHTML = `<div class="msg err">${esc(err.message)}</div>`; } });
+}
+</script>
+</body>
+</html>
