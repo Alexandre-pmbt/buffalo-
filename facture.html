@@ -206,7 +206,7 @@ function drawNew(){
       </div>
       <div class="row2">
         <div class="fg"><label for="r-tk">N° du ticket de caisse</label><input id="r-tk" data-k="ticket_ref" maxlength="60" value="${esc(d.ticket_ref)}" placeholder="Recopié du ticket"></div>
-        <div class="fg"><label for="r-pay">Règlement</label><select id="r-pay" data-k="paiement">${["Carte bancaire","Espèces","Chèque","Virement","Paiement en ligne","Titres restaurant",""].map(p => `<option value="${p}" ${p === d.paiement ? "selected" : ""}>${p || "Ne pas indiquer"}</option>`).join("")}</select></div>
+        <div class="fg"><label for="r-pay">Règlement</label><select id="r-pay" data-k="paiement">${["Carte bancaire","AMEX","Espèces","Chèque","Virement","Paiement en ligne","Titres restaurant",""].map(p => `<option value="${p}" ${p === d.paiement ? "selected" : ""}>${p || "Ne pas indiquer"}</option>`).join("")}</select></div>
       </div>
       <span class="lbl">Montants TTC, par taux de TGC (comme sur le ticket de caisse)</span>
       <div class="lines" id="lines">${d.lignes.map((l,i) => `<div class="ln"><select data-i="${i}" data-f="taux" aria-label="Taux de TGC, ligne ${i + 1}"><option value="">Taux…</option>${RATES.map(r => `<option value="${r}" ${String(l.taux) === String(r) ? "selected" : ""}>${r === 0 ? "Exonéré" : "TGC " + r + " %"}</option>`).join("")}</select><input type="number" inputmode="numeric" min="0" step="1" data-i="${i}" data-f="ttc" value="${esc(l.ttc)}" placeholder="Montant TTC en F" aria-label="Montant TTC, ligne ${i + 1}"><button type="button" data-del="${i}" aria-label="Supprimer la ligne ${i + 1}" ${d.lignes.length < 2 ? "disabled" : ""}>✕</button></div>`).join("")}</div>
