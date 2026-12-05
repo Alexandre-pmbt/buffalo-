@@ -91,6 +91,8 @@ h2.d{font-size:30px;margin-bottom:10px}
 .sheet .sum td{border:0;padding:4px 8px}
 .sheet .sum tr.ttc td{border-top:2px solid #16130f;font-weight:700;font-size:18px;padding-top:8px}
 .sheet .pay{margin-top:14px;font-weight:600}
+.sheet .rib{margin-top:18px;border:1px solid #d9cfbd;border-radius:8px;padding:10px 14px;font-size:12.5px;break-inside:avoid}
+.sheet .rib small{display:block;text-transform:uppercase;letter-spacing:.08em;font-size:10.5px;color:#6f6558;font-weight:700;margin-bottom:2px}
 .sheet .foot{margin-top:26px;padding-top:12px;border-top:1px solid #d9cfbd;font-size:11.5px;color:#6f6558}
 .sheet .void{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--display);font-size:110px;color:rgba(227,35,43,.22);transform:rotate(-24deg);pointer-events:none;text-transform:uppercase}
 .preview-bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
@@ -178,6 +180,7 @@ function sheet(f, v){
     <table class="sum"><tr><td>Total HT</td><td class="r">${F(f.total_ht)}</td></tr><tr><td>Total TGC</td><td class="r">${F(f.total_tgc)}</td></tr><tr class="ttc"><td>Total TTC</td><td class="r">${F(f.total_ttc)}</td></tr></table>
     ${f.paiement ? `<p class="pay">Facture acquittée. Règlement : ${esc(f.paiement)}, le ${dfr(f.date_repas)}.</p>` : ""}
     ${f.note ? `<p>${esc(f.note)}</p>` : ""}
+    ${v.rib_iban ? `<div class="rib"><small>Coordonnées bancaires pour un règlement par virement</small><b>${esc(v.rib_titulaire || v.raison_sociale)}</b>${v.rib_banque ? ` · ${esc(v.rib_banque)}` : ""}<br>IBAN : <b>${esc(v.rib_iban)}</b>${v.rib_bic ? ` · BIC : <b>${esc(v.rib_bic)}</b>` : ""}${v.rib_compte ? `<br>${esc(v.rib_compte)}` : ""}</div>` : ""}
     <div class="foot">${esc(v.mention || "")}${f.statut === "annulee" ? `<br>Facture annulée le ${dfrTs(f.annulee_le)} : ${esc(f.motif_annulation || "")}` : ""}</div></div>`;
 }
 function draftAsFacture(){ const d = S.draft, c = calc(d.lignes); return { ...d, client_entreprise: d.client_type === "entreprise" ? d.client_entreprise : "", client_ridet: d.client_type === "entreprise" ? d.client_ridet : "", designation: "Repas", lignes: c.L, total_ht: c.ht, total_tgc: c.ttc - c.ht, total_ttc: c.ttc }; }
@@ -268,11 +271,16 @@ function drawCfg(){
     <div class="fg"><label for="g-ad">Adresse</label><input id="g-ad" value="${esc(c.adresse)}"></div>
     <div class="row2"><div class="fg"><label for="g-ri">RIDET</label><input id="g-ri" value="${esc(c.ridet || "")}"></div><div class="fg"><label for="g-rc">RCS (facultatif)</label><input id="g-rc" value="${esc(c.rcs || "")}"></div></div>
     <div class="row2"><div class="fg"><label for="g-te">Téléphone</label><input id="g-te" value="${esc(c.telephone || "")}"></div><div class="fg"><label for="g-em">E-mail</label><input id="g-em" value="${esc(c.email || "")}"></div></div>
+    <h2 class="d" style="margin-top:14px">RIB affiché sur les factures</h2>
+    <div class="row2"><div class="fg"><label for="g-bt">Titulaire</label><input id="g-bt" value="${esc(c.rib_titulaire || "")}"></div><div class="fg"><label for="g-bb">Banque</label><input id="g-bb" value="${esc(c.rib_banque || "")}"></div></div>
+    <div class="row2"><div class="fg"><label for="g-bi">IBAN</label><input id="g-bi" value="${esc(c.rib_iban || "")}"></div><div class="fg"><label for="g-bc">BIC</label><input id="g-bc" value="${esc(c.rib_bic || "")}"></div></div>
+    <div class="fg"><label for="g-bn">Code banque, guichet, compte, clé</label><input id="g-bn" value="${esc(c.rib_compte || "")}"></div>
+    <p class="muted" style="font-size:14px;margin:-4px 0 12px">Laissez l'IBAN vide pour ne pas afficher de RIB.</p>
     <div class="fg"><label for="g-me">Mention en bas de facture</label><textarea id="g-me" maxlength="400">${esc(c.mention || "")}</textarea></div>
     <div id="gMsg" aria-live="polite"></div><button class="btn">Enregistrer</button>
     <p class="muted" style="font-size:14px;margin:10px 0 0">Ces coordonnées s'appliquent aux prochaines factures. Les factures déjà émises gardent celles du jour de leur émission.</p></form>`;
   $("#fCfg").addEventListener("submit", async e => { e.preventDefault(); const v = id => $(id).value;
-    try { S.cfg = await rpc("staff_facture_config", { p_pin: S.pin, p_set: { raison_sociale: v("#g-rs"), adresse: v("#g-ad"), ridet: v("#g-ri"), rcs: v("#g-rc"), telephone: v("#g-te"), email: v("#g-em"), mention: v("#g-me") } }); $("#gMsg").innerHTML = `<div class="msg ok">Réglages enregistrés.</div>`; }
+    try { S.cfg = await rpc("staff_facture_config", { p_pin: S.pin, p_set: { raison_sociale: v("#g-rs"), adresse: v("#g-ad"), ridet: v("#g-ri"), rcs: v("#g-rc"), telephone: v("#g-te"), email: v("#g-em"), mention: v("#g-me"), rib_titulaire: v("#g-bt"), rib_banque: v("#g-bb"), rib_iban: v("#g-bi"), rib_bic: v("#g-bc"), rib_compte: v("#g-bn") } }); $("#gMsg").innerHTML = `<div class="msg ok">Réglages enregistrés.</div>`; }
     catch (err) { $("#gMsg").innerHTML = `<div class="msg err">${esc(err.message)}</div>`; } });
 }
 </script>
