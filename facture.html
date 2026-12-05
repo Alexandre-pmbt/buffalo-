@@ -53,7 +53,8 @@ textarea{min-height:70px;resize:vertical}
 .msg.ok{background:rgba(63,174,99,.16);border:1px solid var(--green)}
 .msg.warn{background:rgba(233,165,58,.16);border:1px solid var(--amber)}
 h2.d{font-size:30px;margin-bottom:10px}
-.lines .ln{display:grid;grid-template-columns:130px minmax(0,1fr) 44px;gap:8px;margin-bottom:8px;align-items:center}
+.lines .ln{display:grid;grid-template-columns:112px 118px minmax(0,1fr) 44px;gap:8px;margin-bottom:8px;align-items:center}
+@media (max-width:460px){.lines .ln{grid-template-columns:1fr 1fr 44px}.lines .ln input{grid-column:1 / 3;grid-row:2}.lines .ln{margin-bottom:14px}}
 .lines .ln button{height:46px;border:1px solid var(--line);border-radius:10px;background:none;font-size:20px}
 .tot{display:grid;grid-template-columns:1fr auto;gap:2px 16px;margin:10px 0;font-size:19px}
 .tot b{font-family:var(--display);font-size:30px;line-height:1}
@@ -94,11 +95,11 @@ h2.d{font-size:30px;margin-bottom:10px}
 .sheet .void{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--display);font-size:110px;color:rgba(227,35,43,.22);transform:rotate(-24deg);pointer-events:none;text-transform:uppercase}
 .preview-bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 @media print{
-  @page{size:A4;margin:14mm}
+  @page{size:A4;margin:0}
   html,body{background:#fff}
   body>*:not(#printRoot){display:none!important}
   #printRoot{display:block!important}
-  .sheet{border-radius:0;padding:0;font-size:12.5pt}
+  .sheet{border-radius:0;padding:14mm;font-size:12.5pt;overflow:visible}
 }
 #printRoot{display:none}
 </style>
@@ -143,7 +144,7 @@ async function rpc(fn, args = {}){
 }
 const RATES = [3, 6, 11, 22, 0];
 const S = { pin: null, tab: "new", cfg: null, list: null, q: "", shown: null, draft: null };
-const blank = () => ({ date_repas: todayNC(), client_type: "particulier", client_nom: "", client_entreprise: "", client_adresse: "", client_ridet: "", couverts: 2, ticket_ref: "", paiement: "Carte bancaire", note: "", lignes: [{ taux: "", ttc: "" }] });
+const blank = () => ({ date_repas: todayNC(), client_type: "particulier", client_nom: "", client_entreprise: "", client_adresse: "", client_ridet: "", couverts: 2, ticket_ref: "", paiement: "Carte bancaire", note: "", lignes: [{ cat: "Repas", taux: "", ttc: "" }, { cat: "Boissons", taux: "", ttc: "" }] });
 
 /* ---------- Connexion ---------- */
 async function enter(pin){
@@ -160,20 +161,19 @@ document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => { S.tab
 
 /* ---------- La feuille de facture ---------- */
 function calc(lignes){ // même calcul que le serveur : HT = TTC / (1 + taux), arrondi au franc
-  const L = lignes.filter(l => l.taux !== "" && +l.ttc > 0).map(l => { const ttc = Math.round(+l.ttc), ht = Math.round(ttc / (1 + (+l.taux) / 100)); return { taux: +l.taux, ttc, ht, tgc: ttc - ht }; });
+  const L = lignes.filter(l => l.taux !== "" && +l.ttc > 0).map(l => { const ttc = Math.round(+l.ttc), ht = Math.round(ttc / (1 + (+l.taux) / 100)); return { cat: l.cat === "Boissons" ? "Boissons" : "Repas", taux: +l.taux, ttc, ht, tgc: ttc - ht }; });
   return { L, ht: L.reduce((a,l) => a + l.ht, 0), ttc: L.reduce((a,l) => a + l.ttc, 0) };
 }
 function sheet(f, v){
-  const byRate = {}; for (const l of f.lignes) { const k = l.taux; byRate[k] = byRate[k] || { taux: k, ht: 0, tgc: 0, ttc: 0 }; byRate[k].ht += l.ht; byRate[k].tgc += l.tgc; byRate[k].ttc += l.ttc; }
-  const rates = Object.values(byRate).sort((a,b) => a.taux - b.taux);
-  const des = `${esc(f.designation || "Repas")} du ${dfr(f.date_repas)}${f.couverts ? ` · ${f.couverts} couvert${f.couverts > 1 ? "s" : ""}` : ""}`;
+  const byRate = {}; for (const l of f.lignes) { const cat = l.cat === "Boissons" ? "Boissons" : "Repas", k = cat + "|" + l.taux; byRate[k] = byRate[k] || { cat, taux: l.taux, ht: 0, tgc: 0, ttc: 0 }; byRate[k].ht += l.ht; byRate[k].tgc += l.tgc; byRate[k].ttc += l.ttc; }
+  const rates = Object.values(byRate).sort((a,b) => (a.cat === "Boissons") - (b.cat === "Boissons") || a.taux - b.taux);
   return `<div class="sheet">${f.statut === "annulee" ? `<div class="void">Annulée</div>` : ""}
     <div class="top"><img src="logo_on_light.png" alt="BUFFALO"><div class="vend"><b>${esc(v.raison_sociale)}</b><br>${esc(v.adresse)}${v.ridet ? `<br>RIDET : ${esc(v.ridet)}` : ""}${v.rcs ? `<br>RCS : ${esc(v.rcs)}` : ""}${v.telephone ? `<br>Tél. ${esc(v.telephone)}` : ""}${v.email ? ` · ${esc(v.email)}` : ""}</div></div>
     <h3>Facture</h3>
-    <div class="meta"><dl><dt>Numéro</dt><dd>${esc(f.numero || "attribué à l'enregistrement")}</dd><dt>Date d'émission</dt><dd>${f.created_at ? dfrTs(f.created_at) : dfr(todayNC())}</dd><dt>Date du repas</dt><dd>${dfr(f.date_repas)}</dd>${f.ticket_ref ? `<dt>Ticket de caisse</dt><dd>${esc(f.ticket_ref)}</dd>` : ""}</dl>
+    <div class="meta"><dl><dt>Numéro</dt><dd>${esc(f.numero || "attribué à l'enregistrement")}</dd><dt>Date d'émission</dt><dd>${f.created_at ? dfrTs(f.created_at) : dfr(todayNC())}</dd><dt>Date du repas</dt><dd>${dfr(f.date_repas)}</dd>${f.couverts ? `<dt>Couverts</dt><dd>${f.couverts}</dd>` : ""}${f.ticket_ref ? `<dt>Ticket de caisse</dt><dd>${esc(f.ticket_ref)}</dd>` : ""}</dl>
       <div class="cli"><small>Client</small>${f.client_entreprise ? `<b>${esc(f.client_entreprise)}</b><br>${esc(f.client_nom)}` : `<b>${esc(f.client_nom || "—")}</b>`}${f.client_adresse ? `<br>${esc(f.client_adresse)}` : ""}${f.client_ridet ? `<br>RIDET : ${esc(f.client_ridet)}` : ""}</div></div>
     <table><thead><tr><th>Désignation</th><th class="r">Taux TGC</th><th class="r">Montant HT</th><th class="r">TGC</th><th class="r">Montant TTC</th></tr></thead><tbody>
-      ${rates.map((r,i) => `<tr><td>${i === 0 ? des : ""}</td><td class="r">${String(r.taux).replace(".", ",")} %</td><td class="r">${F(r.ht)}</td><td class="r">${F(r.tgc)}</td><td class="r">${F(r.ttc)}</td></tr>`).join("") || `<tr><td>${des}</td><td class="r">–</td><td class="r">–</td><td class="r">–</td><td class="r">–</td></tr>`}
+      ${rates.map((r,i) => `<tr><td>${esc(r.cat)}</td><td class="r">${String(r.taux).replace(".", ",")} %</td><td class="r">${F(r.ht)}</td><td class="r">${F(r.tgc)}</td><td class="r">${F(r.ttc)}</td></tr>`).join("") || `<tr><td>Repas</td><td class="r">–</td><td class="r">–</td><td class="r">–</td><td class="r">–</td></tr>`}
     </tbody></table>
     <table class="sum"><tr><td>Total HT</td><td class="r">${F(f.total_ht)}</td></tr><tr><td>Total TGC</td><td class="r">${F(f.total_tgc)}</td></tr><tr class="ttc"><td>Total TTC</td><td class="r">${F(f.total_ttc)}</td></tr></table>
     ${f.paiement ? `<p class="pay">Facture acquittée. Règlement : ${esc(f.paiement)}, le ${dfr(f.date_repas)}.</p>` : ""}
@@ -208,9 +208,9 @@ function drawNew(){
         <div class="fg"><label for="r-tk">N° du ticket de caisse</label><input id="r-tk" data-k="ticket_ref" maxlength="60" value="${esc(d.ticket_ref)}" placeholder="Recopié du ticket"></div>
         <div class="fg"><label for="r-pay">Règlement</label><select id="r-pay" data-k="paiement">${["Carte bancaire","AMEX","Espèces","Chèque","Virement","Paiement en ligne","Titres restaurant",""].map(p => `<option value="${p}" ${p === d.paiement ? "selected" : ""}>${p || "Ne pas indiquer"}</option>`).join("")}</select></div>
       </div>
-      <span class="lbl">Montants TTC, par taux de TGC (comme sur le ticket de caisse)</span>
-      <div class="lines" id="lines">${d.lignes.map((l,i) => `<div class="ln"><select data-i="${i}" data-f="taux" aria-label="Taux de TGC, ligne ${i + 1}"><option value="">Taux…</option>${RATES.map(r => `<option value="${r}" ${String(l.taux) === String(r) ? "selected" : ""}>${r === 0 ? "Exonéré" : "TGC " + r + " %"}</option>`).join("")}</select><input type="number" inputmode="numeric" min="0" step="1" data-i="${i}" data-f="ttc" value="${esc(l.ttc)}" placeholder="Montant TTC en F" aria-label="Montant TTC, ligne ${i + 1}"><button type="button" data-del="${i}" aria-label="Supprimer la ligne ${i + 1}" ${d.lignes.length < 2 ? "disabled" : ""}>✕</button></div>`).join("")}</div>
-      <button type="button" class="btn ghost sm" id="addLn">+ Ajouter un taux</button>
+      <span class="lbl">Montants TTC par catégorie, avec le taux de TGC (modifiables)</span>
+      <div class="lines" id="lines">${d.lignes.map((l,i) => `<div class="ln"><select data-i="${i}" data-f="cat" aria-label="Catégorie, ligne ${i + 1}">${["Repas","Boissons"].map(c => `<option ${l.cat === c ? "selected" : ""}>${c}</option>`).join("")}</select><select data-i="${i}" data-f="taux" aria-label="Taux de TGC, ligne ${i + 1}"><option value="">Taux…</option>${RATES.map(r => `<option value="${r}" ${String(l.taux) === String(r) ? "selected" : ""}>${r === 0 ? "Exonéré" : "TGC " + r + " %"}</option>`).join("")}</select><input type="number" inputmode="numeric" min="0" step="1" data-i="${i}" data-f="ttc" value="${esc(l.ttc)}" placeholder="Montant TTC en F" aria-label="Montant TTC, ligne ${i + 1}"><button type="button" data-del="${i}" aria-label="Supprimer la ligne ${i + 1}" ${d.lignes.length < 2 ? "disabled" : ""}>✕</button></div>`).join("")}</div>
+      <button type="button" class="btn ghost sm" id="addLn">+ Ajouter une ligne</button>
       <div class="tot" id="tot"></div>
       <div class="fg"><label for="r-note">Mention libre (facultatif)</label><textarea id="r-note" data-k="note" maxlength="300" placeholder="Ex. : repas d'affaires">${esc(d.note)}</textarea></div>
       <div id="nMsg" aria-live="polite"></div>
@@ -222,9 +222,9 @@ function drawNew(){
   const refresh = () => { const f = draftAsFacture(); $("#prev").innerHTML = sheet(f, S.cfg); $("#tot").innerHTML = `<span>Total HT</span><span>${F(f.total_ht)}</span><span>TGC</span><span>${F(f.total_tgc)}</span><span>Total TTC</span><b>${F(f.total_ttc)}</b>`; };
   $("#view").querySelectorAll("[data-k]").forEach(el => el.oninput = () => { d[el.dataset.k] = el.value; refresh(); });
   $("#view").querySelectorAll("[data-kind]").forEach(b => b.onclick = () => { d.client_type = b.dataset.kind; drawNew(); });
-  $("#view").querySelectorAll("[data-f]").forEach(el => el.oninput = () => { d.lignes[+el.dataset.i][el.dataset.f] = el.value; refresh(); });
+  $("#view").querySelectorAll("[data-f]").forEach(el => el.onchange = el.oninput = () => { d.lignes[+el.dataset.i][el.dataset.f] = el.value; refresh(); });
   $("#view").querySelectorAll("[data-del]").forEach(b => b.onclick = () => { d.lignes.splice(+b.dataset.del, 1); drawNew(); });
-  $("#addLn").onclick = () => { d.lignes.push({ taux: "", ttc: "" }); drawNew(); };
+  $("#addLn").onclick = () => { d.lignes.push({ cat: "Boissons", taux: "", ttc: "" }); drawNew(); };
   $("#fNew").addEventListener("submit", async e => { e.preventDefault(); const msg = $("#nMsg"), c = calc(d.lignes), errs = [];
     if (d.client_type === "entreprise" && d.client_entreprise.trim().length < 2) errs.push("Indiquez le nom de l'entreprise.");
     if (d.client_nom.trim().length < 2) errs.push("Indiquez le nom du client.");
@@ -233,7 +233,7 @@ function drawNew(){
     if (!c.L.length) errs.push("Indiquez au moins un montant TTC avec son taux de TGC.");
     if (errs.length) { msg.innerHTML = `<div class="msg err">${errs.join("<br>")}</div>`; return; }
     $("#save").disabled = true;
-    try { const f = await rpc("staff_facture_create", { p_pin: S.pin, f: { ...d, lignes: c.L.map(l => ({ taux: l.taux, ttc: l.ttc })), designation: "Repas" } });
+    try { const f = await rpc("staff_facture_create", { p_pin: S.pin, f: { ...d, lignes: c.L.map(l => ({ cat: l.cat, taux: l.taux, ttc: l.ttc })), designation: "Repas" } });
       S.draft = blank(); S.list = null; S.shown = f; S.justCreated = true; draw(); }
     catch (err) { msg.innerHTML = `<div class="msg err">${esc(err.message)}</div>`; $("#save").disabled = false; } });
   refresh();
