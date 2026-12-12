@@ -264,7 +264,7 @@ body:not(.v-avenir) #upcoming{display:none}
   <header class="top">
     <div class="brand">
       <img src="logo_on_dark.png" alt="BUFFALO Sports Bar">
-      <div><h1 class="d">Réservations</h1><div class="sub">RDC tables 100 · R+1 tables 200</div></div>
+      <div><h1 class="d">Réservations</h1><div class="sub">RDC tables hautes (100) · R+1 tables basses (200)</div></div>
     </div>
     <div class="ctl">
       <nav class="navlinks" aria-label="Écrans"><a href="equipe.html">Cuisine / bar</a><a href="fidelite.html">Fidélité</a><a href="facture.html">Factures</a><a href="#" id="grpBtn">Groupes</a></nav>
@@ -333,12 +333,12 @@ const TABLES = [
   {n:210,z:"mez",a:"R+1",x:1480,y:800,k:"r",w:148,h:74,c:[2,2,0,0],s:4,rot:-40},
   {n:211,z:"mez",a:"R+1",x:1760,y:870,k:"r",w:74,h:74,c:[1,1,0,0],s:2},
   {n:212,z:"mez",a:"R+1",x:1980,y:980,k:"r",w:148,h:74,c:[2,2,0,0],s:4,rot:55},
-  {n:213,z:"mez",a:"R+1",x:2030,y:1360,k:"o",r:38,s:2,haute:true},
-  {n:214,z:"mez",a:"R+1",x:1840,y:1360,k:"o",r:38,s:2,haute:true},
-  {n:215,z:"mez",a:"R+1",x:690,y:1400,k:"o",r:38,s:2,haute:true},
-  {n:216,z:"mez",a:"R+1",x:540,y:1400,k:"o",r:38,s:2,haute:true},
-  {n:217,z:"mez",a:"R+1",x:270,y:1400,k:"o",r:38,s:2,haute:true},
-  {n:218,z:"mez",a:"R+1",x:120,y:1400,k:"o",r:38,s:2,haute:true},
+  {n:213,z:"mez",a:"R+1",x:2030,y:1360,k:"o",r:38,s:2},
+  {n:214,z:"mez",a:"R+1",x:1840,y:1360,k:"o",r:38,s:2},
+  {n:215,z:"mez",a:"R+1",x:690,y:1400,k:"o",r:38,s:2},
+  {n:216,z:"mez",a:"R+1",x:540,y:1400,k:"o",r:38,s:2},
+  {n:217,z:"mez",a:"R+1",x:270,y:1400,k:"o",r:38,s:2},
+  {n:218,z:"mez",a:"R+1",x:120,y:1400,k:"o",r:38,s:2},
   {n:219,z:"mez",a:"R+1",x:420,y:110,k:"r",w:74,h:74,c:[0,0,1,1],s:2},
 ];
 const TBY = Object.fromEntries(TABLES.map(t => [t.n, t]));
@@ -405,7 +405,7 @@ const store = { get(k){ try { return localStorage.getItem(k); } catch(e) { retur
 function toast(m){ const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("on"), 1800); }
 const entTag = r => r.entreprise ? ` <span class="ent">${esc(r.entreprise)}</span>` : "";
 const seatsOf = list => list.reduce((s,n) => s + (TBY[n]?.s || 0), 0);
-// Une table de 4 (hors table haute) peut passer en table de 6 : 2 chaises ajoutées en bout.
+// Une table de 4 peut passer en table de 6 : 2 chaises ajoutées en bout.
 const canExt = n => { const t = TBY[n]; return !!t && t.s === 4 && !t.haute; };
 const maxSeatsOf = list => list.reduce((s,n) => s + (TBY[n]?.s || 0) + (canExt(n) ? 2 : 0), 0);
 function extOf(r){ // tables de 4 à passer en 6 pour cette réservation
@@ -486,7 +486,7 @@ function drawTable(t, cls, label, ext){
   g += `<circle class="halo" cx="${t.x}" cy="${t.y}" r="70"/>`;
   g += `<text class="num" x="${t.x}" y="${ny}" style="${big ? "font-size:36px" : ""}">${t.n}</text>`;
   if (label) g += `<text class="who" x="${t.x}" y="${t.y + 30}">${esc(label)}</text>`;
-  return `<g class="tbl ${cls} ${t.haute ? "haute" : ""}" data-n="${t.n}" role="button" tabindex="0" aria-label="Table ${t.n}, ${t.s} places${t.haute ? ", haute" : ""}">${g}</g>`;
+  return `<g class="tbl ${cls} ${t.haute ? "haute" : ""}" data-n="${t.n}" role="button" tabindex="0" aria-label="Table ${t.n}, ${t.s} places, ${t.a === "RDC" ? "haute" : "basse"}">${g}</g>`;
 }
 function renderPlan(){
   const sc = SCENE[S.zone];
@@ -694,8 +694,8 @@ function renderHeader(){
   const n = st => list.filter(r => r.status === st).length;
   $("#gStats").innerHTML = `<span><b>${list.filter(r => !["annulee","refusee"].includes(r.status)).length}</b> résas</span><span><b>${n("demande")}</b> à valider</span><span><b>${n("arrivee")}</b> installées</span><span><b>${n("noshow")}</b> no-show</span>`;
   $("#gNote").textContent = S.day.match
-    ? `Soir de match : réservations plafonnées à ${cap} places sur ${SEATS} pour garder environ 30 % de la salle, le comptoir et les tables hautes aux clients sans réservation.`
-    : `${SEATS} places réservables : RDC tables 100 à 110, R+1 tables 200 à 219 (dont 213 à 218 en tables hautes). Comptoirs, tablettes et tabourets restent libres pour les clients sans réservation.`;
+    ? `Soir de match : réservations plafonnées à ${cap} places sur ${SEATS} pour garder environ 30 % de la salle, le comptoir et une partie des tables aux clients sans réservation.`
+    : `${SEATS} places réservables : tables hautes au RDC (100 à 110), tables basses au R+1 (200 à 219). Comptoirs, tablettes et tabourets restent libres pour les clients sans réservation.`;
   const ts = $("#timeSel"), sv = SERVICES[S.svc]; let opts = "";
   for (let m = sv.from; m < sv.to; m += 15) opts += `<option ${fromMin(m) === S.time ? "selected" : ""}>${fromMin(m)}</option>`;
   ts.innerHTML = opts;
@@ -754,7 +754,7 @@ function renderSide(){
     const st = tableState(t.n);
     side.innerHTML = `<button class="back" id="back">‹ Toutes les réservations</button>
       <div class="sideh"><h2 class="d">Table ${t.n}</h2></div>
-      <div class="muted">${t.a} · ${t.s} places${t.haute ? " · table haute (mange-debout)" : ""}${t.k === "d" ? " · carrée" : t.k === "o" ? " · ronde" : ""}</div>
+      <div class="muted">${t.a} · ${t.s} places · ${t.a === "RDC" ? "table haute" : "table basse"}${t.k === "d" ? " · carrée" : t.k === "o" ? " · ronde" : ""}</div>
       <div class="msg info">À ${S.time} : ${st.r ? `${st.cls === "in" ? "occupée par" : st.cls === "soon" ? "attendue à " + esc(st.r.time) + " pour" : "réservée pour"} <b>${esc(st.r.name)}</b> (${st.r.covers} pers.)` : "libre"}</div>
       <div class="rlist">${list.length ? list.map(rowHtml).join("") : `<div class="empty">Aucune réservation sur cette table le ${dayLabel(S.date)}.</div>`}</div>
       <button class="btn primary" id="bookT">Réserver la table ${t.n}</button>
