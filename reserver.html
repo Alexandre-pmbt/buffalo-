@@ -188,7 +188,7 @@ async function viewReserver(){
   const m = $("#main");
   if (TOKEN() && !R.me) { try { R.me = await rpc("client_me", { p_token: TOKEN() }); } catch(e) {} }
   m.innerHTML = `<h2 class="d sec">Réserver une table</h2>
-    <p class="lead">Jusqu'à 8 personnes, votre table est confirmée tout de suite. Pour les groupes et les soirs de match, nous validons votre demande et vous répondons par SMS.</p>
+    <p class="lead">Jusqu'à 6 personnes, votre table est confirmée tout de suite. Pour les groupes et les soirs de match, nous validons votre demande et vous répondons par SMS.</p>
     <div class="panel"><form id="rf" novalidate>
       <div class="row2">
         <div class="fg"><label for="r-date">Date</label><input type="date" id="r-date" value="${R.date}" min="${todayNC()}" max="${addDays(todayNC(), 60)}"></div>

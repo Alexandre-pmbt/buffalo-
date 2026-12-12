@@ -145,6 +145,12 @@ svg.plan{width:100%;height:auto;display:block;touch-action:manipulation}
 .pill.annulee{background:var(--line);color:var(--muted);text-decoration:line-through}
 .pill.demande{background:var(--amber);color:#1a1205}
 .pill.refusee{background:var(--line);color:var(--muted);text-decoration:line-through}
+.tag.web{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+.webnew{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;width:min(520px,calc(100vw - 24px));background:#1d4ed8;color:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 14px 40px rgba(0,0,0,.5);display:grid;gap:8px}
+.webnew b{font-size:17px}
+.webnew .l{display:flex;align-items:center;gap:8px;justify-content:space-between;font-weight:600}
+.webnew button{border:0;border-radius:8px;padding:8px 12px;min-height:40px;font:inherit;font-weight:700;cursor:pointer;background:#fff;color:#1d4ed8}
+.webnew button.x{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.6)}
 .tag{font-size:11px;font-weight:700;text-transform:uppercase;padding:2px 6px;border-radius:5px;background:var(--card);border:1px solid var(--line);color:var(--muted);margin-left:4px}
 .pending{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--amber-soft);border:1px solid var(--amber);color:#ffd99a;border-radius:12px;padding:10px 14px;font-weight:600}
 .pending button{color:#ffd99a;text-decoration:underline;font-weight:700}
@@ -603,8 +609,30 @@ S.view = "avenir"; S.up = null; S.upDay = null;
 let upT = null;
 async function loadUpcoming(){
   clearTimeout(upT); if (!S.pin) return;
-  try { const d = await rpc("staff_resas_a_venir", { p_pin: S.pin, p_jours: 34 }); if (d) { S.up = d; if (S.view === "avenir") drawUpcoming(); } } catch(e) { if (S.up === null && S.view === "avenir") $("#upcoming").innerHTML = `<div class="msg err">Impossible de charger les réservations à venir. Vérifiez la connexion.</div>`; }
-  upT = setTimeout(loadUpcoming, 60000);
+  try { const d = await rpc("staff_resas_a_venir", { p_pin: S.pin, p_jours: 62 }); if (d) { const lim = addDays(todayNC(), 34); S.up = d.filter(r => r.date <= lim); noteWeb(d); if (S.view === "avenir") drawUpcoming(); } } catch(e) { if (S.up === null && S.view === "avenir") $("#upcoming").innerHTML = `<div class="msg err">Impossible de charger les réservations à venir. Vérifiez la connexion.</div>`; }
+  upT = setTimeout(loadUpcoming, 20000);
+}
+/* Réservations faites en ligne par les clients : signalées à l'équipe dès qu'elles arrivent */
+let webSeen = null, webNew = [];
+function noteWeb(list){
+  const ids = list.filter(r => r.source === "en_ligne").map(r => r.id);
+  if (webSeen === null) { webSeen = new Set(ids); return; }
+  const fresh = list.filter(r => r.source === "en_ligne" && !webSeen.has(r.id));
+  ids.forEach(i => webSeen.add(i));
+  webNew = webNew.filter(r => list.some(x => x.id === r.id));
+  if (fresh.length) { webNew = webNew.concat(fresh); beep(false); if (S.date && fresh.some(r => r.date === S.date)) loadDay(); }
+  drawWeb();
+}
+function drawWeb(){
+  let el = $("#webNew");
+  if (!webNew.length) { if (el) el.remove(); return; }
+  if (!el) { el = document.createElement("div"); el.id = "webNew"; el.className = "webnew"; el.setAttribute("role", "status"); document.body.appendChild(el); }
+  el.innerHTML = `<b>${webNew.length > 1 ? webNew.length + " nouvelles réservations en ligne" : "Nouvelle réservation en ligne"}</b>` + webNew.slice(0, 4).map(r =>
+    `<div class="l"><span>${esc(dayLabel(r.date))} · ${esc(r.time)} · ${esc(r.name)} · ${r.covers} pers.${r.status === "demande" ? " · à valider" : ""}</span><button data-w="${esc(r.id)}">Voir</button></div>`).join("") + `<button class="x" data-wx>J'ai vu</button>`;
+  el.querySelector("[data-wx]").onclick = () => { webNew = []; drawWeb(); };
+  el.querySelectorAll("[data-w]").forEach(b => b.onclick = () => { const r = webNew.find(x => x.id === b.dataset.w); if (!r) return;
+    webNew = webNew.filter(x => x.id !== r.id); drawWeb();
+    S.date = r.date; $("#dateIn").value = r.date; S.mode = "list"; S.sel = null; S.pendingSel = r.id; S.svc = svcOf(r.time); S.time = r.time; setView("plan"); subscribeDay(); });
 }
 function setView(v){
   S.view = v; document.body.classList.toggle("v-avenir", v === "avenir");
@@ -632,7 +660,7 @@ function drawUpcoming(){
   for (const d of days) { const L = (by[d] || []).slice().sort((a,b) => a.time.localeCompare(b.time)); const cov = L.reduce((a,r) => a + (+r.covers || 0), 0);
     list += `<div class="upday"><b>${d === today ? "Aujourd'hui · " : d === addDays(today, 1) ? "Demain · " : ""}${esc(dayLabel(d))}</b><span>${L.length} réservation${L.length > 1 ? "s" : ""} · ${cov} pers.</span><button data-plan="${d}">Voir le plan de ce jour</button></div>`;
     list += L.length ? L.map(r => `<div class="up" role="button" tabindex="0" data-r="${esc(r.id)}" data-d="${r.date}"><span class="t">${esc(r.time)}</span>
-      <span class="who"><b>${esc(r.name)}${entTag(r)}</b>${r.phone ? `<a href="tel:${esc(String(r.phone).replace(/[^+\d]/g, ""))}" data-tel>${esc(r.phone)}</a>` : `<span class="muted">Pas de téléphone</span>`}${r.note ? `<span class="muted"> · ${esc(r.note)}</span>` : ""}</span>
+      <span class="who"><b>${esc(r.name)}${entTag(r)}${r.source === "en_ligne" ? '<span class="tag web">en ligne</span>' : ""}</b>${r.phone ? `<a href="tel:${esc(String(r.phone).replace(/[^+\d]/g, ""))}" data-tel>${esc(r.phone)}</a>` : `<span class="muted">Pas de téléphone</span>`}${r.note ? `<span class="muted"> · ${esc(r.note)}</span>` : ""}</span>
       <span class="tb"><span class="k">${r.covers} pers.</span>${tablesChips(r)}</span>
       <span class="pill ${r.status}">${STATUS_LBL[r.status] || r.status}</span></div>`).join("") : `<p class="muted">Aucune réservation ce jour-là.</p>`; }
   el.innerHTML = `<div class="cal">${cal}</div>
@@ -678,7 +706,7 @@ function renderHeader(){
 function rowHtml(r){
   const ended = ["terminee","noshow","annulee","refusee"].includes(r.status);
   return `<button class="rrow ${ended ? "ended" : ""}" data-r="${esc(r.id)}"><span class="t">${esc(r.time)}</span>
-    <span style="min-width:0"><div class="n">${esc(r.name)}</div><div class="m">${r.entreprise ? entTag(r) + " " : ""}${r.covers} pers. · ${tlabelX(r)}${cdBadge(r)}${r.note ? " · ⚑" : ""}${r.source === "en_ligne" ? '<span class="tag">en ligne</span>' : ""}${r.fidelite ? '<span class="tag">fidélité</span>' : ""}</div></span>
+    <span style="min-width:0"><div class="n">${esc(r.name)}</div><div class="m">${r.entreprise ? entTag(r) + " " : ""}${r.covers} pers. · ${tlabelX(r)}${cdBadge(r)}${r.note ? " · ⚑" : ""}${r.source === "en_ligne" ? '<span class="tag web">en ligne</span>' : ""}${r.fidelite ? '<span class="tag">fidélité</span>' : ""}</div></span>
     <span class="pill ${r.status}">${STATUS_LBL[r.status] || r.status}</span></button>`;
 }
 function bindRows(el){ el.querySelectorAll("[data-r]").forEach(b => b.onclick = () => { S.mode = "detail"; S.sel = b.dataset.r; S.confirmDel = false; const r = S.resas.find(x => x.id === S.sel); if (r?.tables?.length && TBY[r.tables[0]].z !== S.zone) { S.zone = TBY[r.tables[0]].z; } renderAll(); }); }
