@@ -729,6 +729,7 @@ function renderSide(){
         <dt>Client</dt><dd>${r.entreprise ? `Entreprise : <b>${esc(r.entreprise)}</b>` : "Particulier"}</dd>
         <dt>Téléphone</dt><dd>${r.phone ? `<span id="ph">${esc(r.phone)}</span><button class="copy" id="cp">copier</button>` : "—"}</dd>
         ${r.email ? `<dt>E-mail</dt><dd>${esc(r.email)}</dd>` : ""}
+        ${(r.mails || []).length ? `<dt>Envoi e-mail</dt><dd>${r.mails.map(m => `${{confirmation:"Confirmation",demande:"Demande reçue",refus:"Refus",annulation:"Annulation",rappel:"Rappel"}[m.kind] || m.kind} : ${{envoye:"envoyé",simule:"simulé (envoi des e-mails pas encore activé)",echec:"échec" + (m.error ? " (" + esc(m.error) + ")" : ""),a_envoyer:"en attente",envoi:"en cours"}[m.status] || m.status} à ${new Date(m.at).toLocaleTimeString("fr-FR", { hour:"2-digit", minute:"2-digit", timeZone:"Pacific/Noumea" })}`).join("<br>")}</dd>` : ""}
         ${(r.sms || []).length ? `<dt>SMS</dt><dd>${r.sms.map(m => `${{confirmation:"Confirmation",demande:"Demande reçue",refus:"Refus",annulation:"Annulation",rappel:"Rappel"}[m.kind] || m.kind} : ${{envoye:"envoyé",simule:"simulé (pas encore de compte SMS)",echec:"échec" + (m.error ? " (" + esc(m.error) + ")" : ""),a_envoyer:"en attente",envoi:"en cours"}[m.status] || m.status} à ${new Date(m.at).toLocaleTimeString("fr-FR", { hour:"2-digit", minute:"2-digit", timeZone:"Pacific/Noumea" })}`).join("<br>")}</dd>` : ""}
         ${r.note ? `<dt>Note</dt><dd>${esc(r.note)}</dd>` : ""}
       </dl>

@@ -188,7 +188,7 @@ async function viewReserver(){
   const m = $("#main");
   if (TOKEN() && !R.me) { try { R.me = await rpc("client_me", { p_token: TOKEN() }); } catch(e) {} }
   m.innerHTML = `<h2 class="d sec">Réserver une table</h2>
-    <p class="lead">Jusqu'à 6 personnes, votre table est confirmée tout de suite. Pour les groupes et les soirs de match, nous validons votre demande et vous répondons par SMS.</p>
+    <p class="lead">Jusqu'à 6 personnes, votre table est confirmée tout de suite. Pour les groupes et les soirs de match, nous validons votre demande et revenons vers vous rapidement.</p>
     <div class="panel"><form id="rf" novalidate>
       <div class="row2">
         <div class="fg"><label for="r-date">Date</label><input type="date" id="r-date" value="${R.date}" min="${todayNC()}" max="${addDays(todayNC(), 60)}"></div>
@@ -201,7 +201,7 @@ async function viewReserver(){
       </div>
       <div class="fg"><span class="lbl" id="r-kind-l">Vous réservez en tant que</span><div class="kind" role="group" aria-labelledby="r-kind-l"><button type="button" data-kind="particulier" aria-pressed="${R.kind !== "entreprise"}">Particulier</button><button type="button" data-kind="entreprise" aria-pressed="${R.kind === "entreprise"}">Entreprise</button></div></div>
       <div class="fg" id="r-ent-box" ${R.kind === "entreprise" ? "" : "hidden"}><label for="r-ent">Nom de l'entreprise</label><input type="text" id="r-ent" autocomplete="organization" maxlength="80" value="${esc(R.ent || "")}"></div>
-      <div class="fg"><label for="r-email">E-mail (facultatif)</label><input type="email" id="r-email" autocomplete="email" value="${esc(R.me?.email || "")}"></div>
+      <div class="fg"><label for="r-email">E-mail, pour recevoir votre confirmation</label><input type="email" id="r-email" autocomplete="email" inputmode="email" required value="${esc(R.me?.email || "")}"></div>
       <div class="fg"><label for="r-note">Une précision ? (anniversaire, chaise bébé…)</label><textarea id="r-note" maxlength="300"></textarea></div>
       <div id="r-msg"></div>
       <button class="btn primary block" type="submit" id="r-go">Réserver</button>
@@ -231,7 +231,7 @@ async function loadSlots(){
   box.innerHTML = `${d.ferme ? `<div class="msg warn">Nous sommes fermés ce jour-là.</div>` : ""}${d.match ? `<div class="msg warn">Soir de match${d.label ? " : " + esc(d.label) : ""}. Les réservations du soir sont sur demande.</div>` : ""}
     <div class="slots">${Object.entries(groups).map(([k, lbl]) => { const ss = slots.filter(s => s.svc === k); if (!ss.length) return "";
       return `<div class="slotgrp"><h4>${lbl}</h4><div class="chips">${ss.map(s => `<button type="button" class="slot ${s.etat}" data-t="${s.time}" aria-pressed="${s.time === R.time}" ${s.etat === "ok" || s.etat === "demande" ? "" : "disabled"} title="${s.etat === "demande" ? "Sur demande" : s.etat === "complet" ? "Complet" : s.etat === "passe" ? "Passé" : "Disponible"}">${s.time.replace(":", "h")}</button>`).join("")}</div></div>`; }).join("")}</div>
-    <p class="muted" style="font-size:14px;margin:8px 0 0">Bordure orange : sur demande, nous vous confirmons par SMS. Barré : complet.</p>`;
+    <p class="muted" style="font-size:14px;margin:8px 0 0">Bordure orange : sur demande, nous vous confirmons rapidement. Barré : complet.</p>`;
   box.querySelectorAll("[data-t]").forEach(b => b.onclick = () => { R.time = b.dataset.t; box.querySelectorAll("[data-t]").forEach(x => x.setAttribute("aria-pressed", x.dataset.t === R.time)); });
 }
 async function book(){
@@ -239,14 +239,18 @@ async function book(){
   if (!R.time) { msg.innerHTML = `<div class="msg err">Choisissez un horaire.</div>`; return; }
   const ent = R.kind === "entreprise" ? ($("#r-ent")?.value || "").trim() : "";
   if (R.kind === "entreprise" && !ent) { msg.innerHTML = `<div class="msg err">Indiquez le nom de l'entreprise, ou choisissez « Particulier ».</div>`; return; }
+  const mail = $("#r-email").value.trim();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) { msg.innerHTML = `<div class="msg err">Indiquez une adresse e-mail valide : c'est là que nous envoyons votre confirmation.</div>`; $("#r-email").focus(); return; }
   go.disabled = true;
   try {
     const r = await rpc("book_online_pro", { p_date: R.date, p_time: R.time, p_covers: R.covers, p_name: $("#r-name").value, p_phone: $("#r-phone").value,
-      p_email: $("#r-email").value || null, p_note: $("#r-note").value || null, p_client_token: TOKEN(), p_entreprise: ent || null });
+      p_email: mail, p_note: $("#r-note").value || null, p_client_token: TOKEN(), p_entreprise: ent || null });
     if (r.error) { msg.innerHTML = `<div class="msg err">${esc(r.error)}</div>`; go.disabled = false; return; }
     ls.set("buffalo_last_resa", JSON.stringify({ ref: r.ref, phone: $("#r-phone").value }));
     $("#main").innerHTML = `<div class="panel done">
-      <div class="${r.status === "confirmee" ? "msg ok" : "msg warn"}">${r.status === "confirmee" ? "Votre table est réservée. Un SMS de confirmation part sur votre téléphone." : "Demande envoyée. Nous vous répondons par SMS très vite."}</div>
+      <div class="${r.status === "confirmee" ? "msg ok" : "msg warn"}">${(() => { const via = r.mail && r.sms ? "par e-mail et par SMS" : r.mail ? "par e-mail" : r.sms ? "par SMS" : "";
+        return r.status === "confirmee" ? "Votre table est réservée." + (via ? ` Une confirmation vous est envoyée ${via}.` : " Conservez bien la référence ci-dessous.")
+          : "Demande envoyée." + (via ? ` Vous en recevez un accusé ${via}, puis notre réponse très vite.` : " Notre équipe vous recontacte très vite."); })()}</div>
       <p style="text-transform:capitalize;font-size:20px;margin:16px 0 4px"><b>${dayLabel(r.date)}</b> à <b>${r.time.replace(":", "h")}</b> · ${r.covers} personne${r.covers > 1 ? "s" : ""}</p>
       <p class="muted" style="margin:14px 0 0">Votre référence, à garder pour modifier ou annuler :</p><div class="ref">${esc(r.ref)}</div>
       <p class="muted" style="font-size:14px">Un empêchement ? Annulez en ligne jusqu'à une heure avant, avec cette référence et votre numéro.</p>
