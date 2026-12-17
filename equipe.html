@@ -74,6 +74,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .due .dl .x{flex:1}
 .due .dl small{display:block;color:#9a9a9a;font-size:14px}
 .due .dl .neo{color:#ffd58a}
+.qrbar{display:block;width:100%;border:0;background:#e3232b;color:#fff;padding:12px 16px;font:inherit;font-weight:800;font-size:18px;text-align:center;cursor:pointer;animation:pulse 1.2s ease infinite}
 .due.todo{border:2px solid #e3232b}
 .due.todo .dh{background:#3a1012}
 .duetag.new{background:#e3232b;color:#fff}
@@ -209,8 +210,12 @@ async function refresh(){
     $('#bars').innerHTML = status.payment_mode === 'simulation' ? `<div class="testbar">MODE TEST — les paiements sont simulés. Passez en mode EpayNC dans Admin avant l'ouverture.</div>` : '';
     if (!status.ordering_open) $('#bars').innerHTML += `<div class="offline">Commande à table fermée aux clients</div>`;
     const db = $('#dueBadge'); if (db) { db.hidden = !status.a_saisir; db.textContent = status.a_saisir || ''; }
-    if (lastSaisir !== null && status.a_saisir > lastSaisir) beep();   // nouvelle commande QR à saisir dans NEO
-    lastSaisir = status.a_saisir || 0;
+    const nb = status.a_saisir || 0;
+    // Sonnerie à l'arrivée d'une commande QR, puis rappel toutes les minutes tant qu'elle n'est pas saisie dans NEO
+    if ((lastSaisir !== null && nb > lastSaisir) || (nb > 0 && Date.now() - lastBeepAt >= 60000)) { beep(); lastBeepAt = Date.now(); }
+    if (!nb) lastBeepAt = 0;
+    lastSaisir = nb;
+    if (nb && VIEW !== 'caisse') $('#bars').innerHTML += `<button class="qrbar" onclick="setView('caisse')">${nb} commande${nb > 1 ? 's' : ''} QR à saisir dans NEO · voir</button>`;
     if (VIEW === 'admin') { await renderAdmin(); return; }
     if (VIEW === 'caisse') { const d = await rpc('staff_dues', { p_pin: PIN }); if (d === null) { ss.del('buffalo_pin'); return showLogin(); } renderDues(d); timer = setTimeout(refresh, 5000); return; }
     const data = await rpc('staff_orders', { p_pin: PIN, p_station: VIEW, p_include_done: $('#showDone').checked });
@@ -247,7 +252,7 @@ function renderBoard(orders){
     await Promise.all(o.lines.filter(l => l.status !== 'servie' && l.status !== b.dataset.to).map(l => setLine(l.id, b.dataset.to))); refresh(); });
 }
 /* ---------- Commandes QR : à ressaisir dans la caisse NEO dès réception, puis à encaisser ---------- */
-let lastSaisir = null;
+let lastSaisir = null, lastBeepAt = 0;
 function renderDues(list){
   if (!list.length) { $('#view').innerHTML = `<div class="empty"><div class="display">Aucune commande QR en cours</div><p>Dès qu'un client commande avec le QR code de sa table, la commande apparaît ici avec une sonnerie : saisissez-la aussitôt dans NEO.</p></div>`; return; }
   const now = Date.now();
