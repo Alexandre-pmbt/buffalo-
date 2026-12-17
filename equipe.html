@@ -74,6 +74,10 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .due .dl .x{flex:1}
 .due .dl small{display:block;color:#9a9a9a;font-size:14px}
 .due .dl .neo{color:#ffd58a}
+.due.todo{border:2px solid #e3232b}
+.due.todo .dh{background:#3a1012}
+.duetag.new{background:#e3232b;color:#fff}
+.due .da button.go{grid-column:1/-1;background:#e3232b;min-height:56px;font-size:19px}
 .due .dl .pz{color:#ff8a8f;font-weight:700}
 .due .dt{display:flex;justify-content:space-between;padding:12px 14px;border-top:1px solid #2c2c2c;font-size:22px;font-weight:800}
 .due .da{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 14px 12px}
@@ -124,7 +128,7 @@ input[type=search],input[type=password]{width:100%;background:var(--bg2);border:
   <div class="top">
     <img src="logo_on_dark.png" alt="">
     <div class="tabs" id="tabs">
-      <button data-v="cuisine">Cuisine</button><button data-v="bar">Bar</button><button data-v="tout">Tout</button><button data-v="caisse">À encaisser<span class="badge" id="dueBadge" hidden></span></button><button data-v="admin">Admin</button>
+      <button data-v="cuisine">Cuisine</button><button data-v="bar">Bar</button><button data-v="tout">Tout</button><button data-v="caisse">Commandes QR<span class="badge" id="dueBadge" hidden></span></button><button data-v="admin">Admin</button>
     </div>
     <a class="ghost" href="plan.html" style="text-decoration:none;color:inherit">Réservations</a><a class="ghost" href="fidelite.html" style="text-decoration:none;color:inherit">Fidélité</a><a class="ghost" href="facture.html" style="text-decoration:none;color:inherit">Factures</a>
     <label class="sm"><input type="checkbox" id="showDone"> Afficher servis</label>
@@ -191,7 +195,7 @@ function drawSound(){ $('#sound').textContent = soundOn ? '🔔 Son activé' : '
 $('#sound').onclick = () => { unlockAudio(); soundOn = !soundOn; ls.set('buffalo_sound', soundOn?'on':'off'); drawSound(); if (soundOn) beep(); };
 
 /* ---------- Vue ---------- */
-let VIEW = ls.get('buffalo_view') || 'cuisine', timer = null, seen = new Set(JSON.parse(ss.get('buffalo_seen')||'[]')), firstLoad = true, status = {};
+let VIEW = ls.get('buffalo_view') || 'caisse', timer = null, seen = new Set(JSON.parse(ss.get('buffalo_seen')||'[]')), firstLoad = true, status = {};
 function enter(){ $('#login').classList.add('hidden'); $('#main').classList.remove('hidden'); drawSound(); setView(VIEW); }
 function setView(v){ VIEW = v; ls.set('buffalo_view', v); $('#tabs').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v===v)); firstLoad = true; clearTimeout(timer); $('#view').innerHTML = ''; refresh(); }
 $('#tabs').onclick = e => { if (e.target.dataset.v) setView(e.target.dataset.v); };
@@ -204,7 +208,9 @@ async function refresh(){
     status = await rpc('staff_status');
     $('#bars').innerHTML = status.payment_mode === 'simulation' ? `<div class="testbar">MODE TEST — les paiements sont simulés. Passez en mode EpayNC dans Admin avant l'ouverture.</div>` : '';
     if (!status.ordering_open) $('#bars').innerHTML += `<div class="offline">Commande à table fermée aux clients</div>`;
-    const db = $('#dueBadge'); if (db) { db.hidden = !status.dues; db.textContent = status.dues || ''; }
+    const db = $('#dueBadge'); if (db) { db.hidden = !status.a_saisir; db.textContent = status.a_saisir || ''; }
+    if (lastSaisir !== null && status.a_saisir > lastSaisir) beep();   // nouvelle commande QR à saisir dans NEO
+    lastSaisir = status.a_saisir || 0;
     if (VIEW === 'admin') { await renderAdmin(); return; }
     if (VIEW === 'caisse') { const d = await rpc('staff_dues', { p_pin: PIN }); if (d === null) { ss.del('buffalo_pin'); return showLogin(); } renderDues(d); timer = setTimeout(refresh, 5000); return; }
     const data = await rpc('staff_orders', { p_pin: PIN, p_station: VIEW, p_include_done: $('#showDone').checked });
@@ -240,17 +246,20 @@ function renderBoard(orders){
     b.disabled = true; const o = byId[b.dataset.all];
     await Promise.all(o.lines.filter(l => l.status !== 'servie' && l.status !== b.dataset.to).map(l => setLine(l.id, b.dataset.to))); refresh(); });
 }
-/* ---------- Encaissement : commandes servies à saisir et à régler à la caisse NEO ---------- */
+/* ---------- Commandes QR : à ressaisir dans la caisse NEO dès réception, puis à encaisser ---------- */
+let lastSaisir = null;
 function renderDues(list){
-  if (!list.length) { $('#view').innerHTML = `<div class="empty"><div class="display">Rien à encaisser</div><p>Les commandes passées au QR code et pas encore réglées apparaissent ici, table par table.</p></div>`; return; }
+  if (!list.length) { $('#view').innerHTML = `<div class="empty"><div class="display">Aucune commande QR en cours</div><p>Dès qu'un client commande avec le QR code de sa table, la commande apparaît ici avec une sonnerie : saisissez-la aussitôt dans NEO.</p></div>`; return; }
   const now = Date.now();
-  $('#view').innerHTML = `<div class="dues">${list.map(o => `<div class="due">
-    <div class="dh"><div><b>Table ${o.table}</b> <span class="sm">n° ${o.number}</span></div><span class="sm">${Math.floor((now - new Date(o.sent_at)) / 60000)} min</span></div>
+  $('#view').innerHTML = `<div class="dues">${list.map(o => `<div class="due ${o.keyed_at ? '' : 'todo'}">
+    <div class="dh"><div><b>Table ${o.table}</b> <span class="sm">n° ${o.number}</span>${o.keyed_at ? '<span class="duetag">Saisie · à encaisser</span>' : '<span class="duetag new">À saisir dans NEO</span>'}</div><span class="sm">${Math.floor((now - new Date(o.sent_at)) / 60000)} min</span></div>
     ${o.note ? `<div class="tnote">⚠ ${esc(o.note)}</div>` : ''}
-    ${o.lines.map(l => `<div class="dl"><span class="q">${l.qty}×</span><span class="x">${esc(l.name)}${l.options ? `<small>${esc(l.options)}</small>` : ''}${l.neo ? `<small class="neo">Caisse : ${esc(l.neo)}</small>` : ''}${l.station === 'pizza' ? `<small class="pz">Pizza : à saisir en caisse tout de suite, c'est la caisse qui l'envoie à la pizzeria</small>` : ''}</span><span>${fmt(l.line_total)}</span></div>`).join('')}
-    <div class="dt"><span>À encaisser</span><span>${fmt(o.total)}</span></div>
-    <div class="da">${['Carte bancaire','Espèces','AMEX','Autre'].map(m => `<button data-pay="${o.id}" data-m="${m}">${m}</button>`).join('')}<button class="x" data-cancel="${o.id}" data-n="${o.number}">Annuler cette commande</button></div>
+    ${o.lines.map(l => `<div class="dl"><span class="q">${l.qty}×</span><span class="x">${esc(l.name)}${l.options ? `<small>${esc(l.options)}</small>` : ''}${l.neo ? `<small class="neo">Caisse : ${esc(l.neo)}</small>` : ''}${l.station === 'pizza' ? `<small class="pz">Pizza : c'est la saisie dans NEO qui l'envoie à la pizzeria</small>` : ''}</span><span>${fmt(l.line_total)}</span></div>`).join('')}
+    <div class="dt"><span>${o.keyed_at ? 'À encaisser' : 'Total'}</span><span>${fmt(o.total)}</span></div>
+    <div class="da">${o.keyed_at ? ['Carte bancaire','Espèces','AMEX','Autre'].map(m => `<button data-pay="${o.id}" data-m="${m}">${m}</button>`).join('') : `<button class="go" data-key="${o.id}">Saisie dans NEO : c'est fait</button>`}<button class="x" data-cancel="${o.id}" data-n="${o.number}">Annuler cette commande</button></div>
   </div>`).join('')}</div>`;
+  $('#view').querySelectorAll('[data-key]').forEach(b => b.onclick = async () => { b.disabled = true;
+    try { await rpc('staff_saisie', { p_pin: PIN, p_order: b.dataset.key }); } catch(e) { $('#bars').innerHTML = `<div class="offline">${esc(e.message)}</div>`; } refresh(); });
   $('#view').querySelectorAll('[data-pay]').forEach(b => b.onclick = async () => { b.disabled = true;
     try { await rpc('staff_encaisser', { p_pin: PIN, p_order: b.dataset.pay, p_moyen: b.dataset.m }); } catch(e) { $('#bars').innerHTML = `<div class="offline">${esc(e.message)}</div>`; } refresh(); });
   $('#view').querySelectorAll('[data-cancel]').forEach(b => b.onclick = async () => {
@@ -284,7 +293,7 @@ async function renderAdmin(){
 
     <div class="panel"><h2 class="display">Paiement</h2>
       <div class="seg"><button data-mode="simulation" class="${status.payment_mode==='simulation'?'on':''}">Simulation (tests)</button><button data-mode="serveur" class="${status.payment_mode==='serveur'?'on':''}">Règlement au serveur</button><button data-mode="epaync" class="${status.payment_mode==='epaync'?'on':''}">EpayNC (réel)</button></div>
-      <div class="warn">${status.payment_mode==='serveur' ? 'La commande part tout de suite en cuisine et au bar. Le serveur la saisit dans la caisse NEO et l\'encaisse, puis la valide dans l\'onglet « À encaisser ».' : status.payment_mode==='simulation' ? 'En simulation, toute commande est considérée payée : à n\'utiliser que pour les essais avec l\'équipe.' : 'Les clients paient par carte sur la page sécurisée EpayNC. La commande n\'apparaît ici qu\'une fois le paiement confirmé.'}</div>
+      <div class="warn">${status.payment_mode==='serveur' ? 'La commande du client arrive dans l\'onglet « Commandes QR » avec une sonnerie. Le barman la saisit aussitôt dans NEO, ce qui imprime les tickets en cuisine, au bar et à la pizzeria, puis l\'encaisse.' : status.payment_mode==='simulation' ? 'En simulation, toute commande est considérée payée : à n\'utiliser que pour les essais avec l\'équipe.' : 'Les clients paient par carte sur la page sécurisée EpayNC. La commande n\'apparaît ici qu\'une fois le paiement confirmé.'}</div>
     </div>
 
     <div class="panel"><h2 class="display">Code PIN équipe</h2>
@@ -300,7 +309,7 @@ async function renderAdmin(){
   $('#view').querySelectorAll('[data-item]').forEach(b => b.onclick = async () => { b.classList.toggle('on'); await rpc('staff_set_available', {p_pin:PIN, p_item:+b.dataset.item, p_available: b.dataset.av !== 'true'}); refresh(); });
   $('#view').querySelectorAll('[data-mode]').forEach(b => b.onclick = async () => {
     if (b.dataset.mode === status.payment_mode) return;
-    const msg = b.dataset.mode === 'serveur' ? 'Passer au règlement auprès du serveur ? Les commandes des clients partiront directement en cuisine et au bar.' : b.dataset.mode === 'epaync' ? 'Passer en paiement réel EpayNC ? Vérifiez d\'abord qu\'un paiement test a fonctionné.' : 'Repasser en SIMULATION ? Les clients pourront commander sans payer.';
+    const msg = b.dataset.mode === 'serveur' ? 'Passer au règlement auprès du serveur ? Les commandes des clients arriveront dans « Commandes QR », à saisir dans NEO.' : b.dataset.mode === 'epaync' ? 'Passer en paiement réel EpayNC ? Vérifiez d\'abord qu\'un paiement test a fonctionné.' : 'Repasser en SIMULATION ? Les clients pourront commander sans payer.';
     if (!confirm(msg)) return; await rpc('staff_set_payment_mode', {p_pin:PIN, p_mode:b.dataset.mode}); refresh(); });
   $('#pinSave').onclick = async () => { try { const ok = await rpc('staff_set_pin', {p_old: $('#pinOld').value, p_new: $('#pinNew').value});
       if (!ok) { $('#pinMsg').textContent = 'PIN actuel incorrect.'; return; }

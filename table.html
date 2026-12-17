@@ -323,7 +323,7 @@ function renderCart(){
     <div class="total"><span>Total</span><span>${fmt(cartTotal())}</span></div>`;
   $('#payAmount').textContent = fmt(cartTotal());
   $('#payLabel').textContent = MENU?.pay_mode === 'serveur' ? 'Envoyer la commande' : 'Payer par carte';
-  const pn = $('#payNote'); if (pn) pn.textContent = MENU?.pay_mode === 'serveur' ? 'Votre commande part tout de suite en cuisine et au bar. Vous réglez ensuite auprès de votre serveur.' : pn.dataset.card;
+  const pn = $('#payNote'); if (pn) pn.textContent = MENU?.pay_mode === 'serveur' ? 'Votre commande est transmise tout de suite à notre équipe. Vous réglez ensuite auprès de votre serveur.' : pn.dataset.card;
   $('#csBody').querySelectorAll('[data-m]').forEach(b => b.onclick = () => { const l = cart[+b.dataset.m]; if (l.qty>1) l.qty--; else cart.splice(+b.dataset.m,1); saveCart(); renderCart(); });
   $('#csBody').querySelectorAll('[data-p]').forEach(b => b.onclick = () => { const l = cart[+b.dataset.p]; if (l.qty<30) l.qty++; saveCart(); renderCart(); });
   $('#csBody').querySelectorAll('[data-r]').forEach(b => b.onclick = () => { cart.splice(+b.dataset.r,1); saveCart(); renderCart(); });
@@ -353,9 +353,9 @@ async function showStatus(id){
   const lines = o.lines || [];
   const done = lines.length && lines.every(l => l.status !== 'a_faire');
   const served = lines.length && lines.every(l => l.status === 'servie');
-  const step = !live ? 0 : served ? 3 : done ? 2 : 1;
+  const step = !live ? 0 : served ? 3 : (done || (due && o.keyed)) ? 2 : 1;
   const titles = { attente_paiement:'Paiement en attente', echec:'Paiement non abouti', annulee:'Commande annulée' };
-  const title = live ? (served ? 'Bon appétit !' : done ? 'C\'est prêt, ça arrive !' : 'Commande reçue') : titles[o.status];
+  const title = due ? (o.keyed ? 'En préparation' : 'Commande reçue') : live ? (served ? 'Bon appétit !' : done ? 'C\'est prêt, ça arrive !' : 'Commande reçue') : titles[o.status];
   const lab = { a_faire:'En préparation', prete:'Prêt', servie:'Servi' };
   $('#app').innerHTML = `<div class="wrap status">
     <div class="note">Commande <span class="num display" style="font-size:24px">n° ${o.number}</span> · Table ${o.table}</div>
@@ -363,9 +363,9 @@ async function showStatus(id){
     <div class="steps">${[1,2,3].map(s => `<div class="${step>=s?'on':''}"></div>`).join('')}</div>
     ${o.status === 'attente_paiement' && !due ? `<p class="note">Si vous avez déjà payé, la confirmation arrive dans quelques secondes. Sinon, relancez le paiement.</p><button class="primary" id="retry"><span>Payer</span><span>${fmt(o.total)}</span></button>` : ''}
     ${o.status === 'echec' ? `<p>Le paiement a été refusé ou interrompu. Aucune somme n'a été débitée pour cette tentative.</p><button class="primary" id="retry"><span>Réessayer le paiement</span><span>${fmt(o.total)}</span></button>` : ''}
-    ${due ? `<div class="banner fid" style="margin:8px 0">Commande envoyée. Vous réglez auprès de votre serveur : ${fmt(o.total)}.</div><p class="note">Cette page se met à jour toute seule.</p>` : ''}
+    ${due ? `<div class="banner fid" style="margin:8px 0">${o.keyed ? 'Votre commande est lancée.' : 'Commande envoyée à notre équipe.'} Vous réglez auprès de votre serveur : ${fmt(o.total)}.</div><p class="note">Cette page se met à jour toute seule.</p>` : ''}
     ${o.status === 'payee' ? `<p class="note">${o.sent ? 'Commande réglée, merci !' : 'Paiement validé.'} Cette page se met à jour toute seule.</p>${o.points > 0 ? `<div class="banner fid" style="margin:8px 0">+${o.points} points ajoutés à votre carte fidélité.</div>` : ''}` : ''}
-    <div style="margin-top:12px">${lines.map(l => `<div class="cline row"><div style="flex:1"><div class="n">${l.qty} × ${esc(l.name)}</div>${l.options?`<div class="o">${esc(l.options)}</div>`:''}</div>${live?`<span class="pill ${l.status}">${lab[l.status]}</span>`:`<span class="p">${fmt(l.line_total)}</span>`}</div>`).join('')}</div>
+    <div style="margin-top:12px">${lines.map(l => `<div class="cline row"><div style="flex:1"><div class="n">${l.qty} × ${esc(l.name)}</div>${l.options?`<div class="o">${esc(l.options)}</div>`:''}</div>${due?`<span class="p">${fmt(l.line_total)}</span>`:live?`<span class="pill ${l.status}">${lab[l.status]}</span>`:`<span class="p">${fmt(l.line_total)}</span>`}</div>`).join('')}</div>
     <div class="total"><span>Total</span><span>${fmt(o.total)}</span></div>
     <button class="secondary" onclick="location.href='?t=${TABLE}'">${live?'Commander autre chose':'Retour à la carte'}</button>
   </div>`;
