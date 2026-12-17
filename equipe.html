@@ -74,6 +74,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .due .dl .x{flex:1}
 .due .dl small{display:block;color:#9a9a9a;font-size:14px}
 .due .dl .neo{color:#ffd58a}
+.due .dl .pz{color:#ff8a8f;font-weight:700}
 .due .dt{display:flex;justify-content:space-between;padding:12px 14px;border-top:1px solid #2c2c2c;font-size:22px;font-weight:800}
 .due .da{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 14px 12px}
 .due .da button{min-height:48px;border-radius:10px;border:0;font:inherit;font-weight:800;font-size:17px;cursor:pointer;background:#1f7a45;color:#fff}
@@ -246,7 +247,7 @@ function renderDues(list){
   $('#view').innerHTML = `<div class="dues">${list.map(o => `<div class="due">
     <div class="dh"><div><b>Table ${o.table}</b> <span class="sm">n° ${o.number}</span></div><span class="sm">${Math.floor((now - new Date(o.sent_at)) / 60000)} min</span></div>
     ${o.note ? `<div class="tnote">⚠ ${esc(o.note)}</div>` : ''}
-    ${o.lines.map(l => `<div class="dl"><span class="q">${l.qty}×</span><span class="x">${esc(l.name)}${l.options ? `<small>${esc(l.options)}</small>` : ''}${l.neo ? `<small class="neo">Caisse : ${esc(l.neo)}</small>` : ''}</span><span>${fmt(l.line_total)}</span></div>`).join('')}
+    ${o.lines.map(l => `<div class="dl"><span class="q">${l.qty}×</span><span class="x">${esc(l.name)}${l.options ? `<small>${esc(l.options)}</small>` : ''}${l.neo ? `<small class="neo">Caisse : ${esc(l.neo)}</small>` : ''}${l.station === 'pizza' ? `<small class="pz">Pizza : à saisir en caisse tout de suite, c'est la caisse qui l'envoie à la pizzeria</small>` : ''}</span><span>${fmt(l.line_total)}</span></div>`).join('')}
     <div class="dt"><span>À encaisser</span><span>${fmt(o.total)}</span></div>
     <div class="da">${['Carte bancaire','Espèces','AMEX','Autre'].map(m => `<button data-pay="${o.id}" data-m="${m}">${m}</button>`).join('')}<button class="x" data-cancel="${o.id}" data-n="${o.number}">Annuler cette commande</button></div>
   </div>`).join('')}</div>`;
