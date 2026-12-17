@@ -153,8 +153,8 @@ textarea{width:100%;background:var(--card);color:var(--cream);border:1px solid v
   <div class="body" id="csBody"></div>
   <div class="foot">
     <div id="csErr"></div>
-    <button class="primary" id="payBtn"><span>Payer par carte</span><span id="payAmount"></span></button>
-    <div class="note" style="text-align:center;margin-top:8px">Paiement sécurisé. Votre commande part en cuisine et au bar dès le paiement validé.</div>
+    <button class="primary" id="payBtn"><span id="payLabel">Payer par carte</span><span id="payAmount"></span></button>
+    <div class="note" id="payNote" data-card="Paiement sécurisé. Votre commande part en cuisine et au bar dès le paiement validé." style="text-align:center;margin-top:8px">Paiement sécurisé. Votre commande part en cuisine et au bar dès le paiement validé.</div>
   </div>
 </section>
 <div class="toast" id="toast"></div>
@@ -322,6 +322,8 @@ function renderCart(){
     + `<div style="margin-top:14px"><label class="note" for="cartNote">Une précision pour la cuisine ou le bar ? (cuisson, allergie…)</label><textarea id="cartNote" maxlength="300" placeholder="Ex. : bavette saignante, sans oignons">${esc(store.get('buffalo_note_'+TABLE) || '')}</textarea></div>
     <div class="total"><span>Total</span><span>${fmt(cartTotal())}</span></div>`;
   $('#payAmount').textContent = fmt(cartTotal());
+  $('#payLabel').textContent = MENU?.pay_mode === 'serveur' ? 'Envoyer la commande' : 'Payer par carte';
+  const pn = $('#payNote'); if (pn) pn.textContent = MENU?.pay_mode === 'serveur' ? 'Votre commande part tout de suite en cuisine et au bar. Vous réglez ensuite auprès de votre serveur.' : pn.dataset.card;
   $('#csBody').querySelectorAll('[data-m]').forEach(b => b.onclick = () => { const l = cart[+b.dataset.m]; if (l.qty>1) l.qty--; else cart.splice(+b.dataset.m,1); saveCart(); renderCart(); });
   $('#csBody').querySelectorAll('[data-p]').forEach(b => b.onclick = () => { const l = cart[+b.dataset.p]; if (l.qty<30) l.qty++; saveCart(); renderCart(); });
   $('#csBody').querySelectorAll('[data-r]').forEach(b => b.onclick = () => { cart.splice(+b.dataset.r,1); saveCart(); renderCart(); });
@@ -332,6 +334,8 @@ $('#payBtn').onclick = async () => {
   try {
     const res = await rpc('place_order', { p_table: TABLE, p_lines: cart.map(l => ({ item_id: l.item_id, qty: l.qty, choices: l.choices })), p_note: $('#cartNote')?.value || null, p_client_token: ME ? TOKEN : null });
     store.set('buffalo_last_'+TABLE, { id: res.order_id, at: Date.now() });
+    const s = await rpc('send_order', { p_order: res.order_id });
+    if (s && s.mode === 'serveur') { location.href = `?t=${TABLE}&cmd=${res.order_id}`; return; }
     await startPayment(res.order_id);
   } catch(e) { $('#csErr').innerHTML = `<div class="err">${esc(e.message)}</div>`; btn.disabled = false; }
 };
@@ -343,28 +347,31 @@ async function showStatus(id){
   let o;
   try { o = await rpc('get_order', { p_order: id }); } catch(e) { o = null; }
   if (!o) { $('#app').innerHTML = `<div class="wrap err">Commande introuvable.</div><div class="wrap"><button class="secondary" onclick="location.href='?t=${TABLE}'">Retour à la carte</button></div>`; return; }
-  if (o.status === 'payee') { cart = []; saveCart(); store.set('buffalo_note_'+TABLE, ''); const l = store.get('buffalo_last_'+TABLE)||{}; store.set('buffalo_last_'+TABLE, {id:o.id, number:o.number, at:l.at||Date.now()}); }
+  const due = o.status === 'attente_paiement' && o.sent;   // envoyée en cuisine, à régler auprès du serveur
+  const live = o.status === 'payee' || due;
+  if (live) { cart = []; saveCart(); store.set('buffalo_note_'+TABLE, ''); const l = store.get('buffalo_last_'+TABLE)||{}; store.set('buffalo_last_'+TABLE, {id:o.id, number:o.number, at:l.at||Date.now()}); }
   const lines = o.lines || [];
   const done = lines.length && lines.every(l => l.status !== 'a_faire');
   const served = lines.length && lines.every(l => l.status === 'servie');
-  const step = o.status !== 'payee' ? 0 : served ? 3 : done ? 2 : 1;
+  const step = !live ? 0 : served ? 3 : done ? 2 : 1;
   const titles = { attente_paiement:'Paiement en attente', echec:'Paiement non abouti', annulee:'Commande annulée' };
-  const title = o.status === 'payee' ? (served ? 'Bon appétit !' : done ? 'C\'est prêt, ça arrive !' : 'Commande reçue') : titles[o.status];
+  const title = live ? (served ? 'Bon appétit !' : done ? 'C\'est prêt, ça arrive !' : 'Commande reçue') : titles[o.status];
   const lab = { a_faire:'En préparation', prete:'Prêt', servie:'Servi' };
   $('#app').innerHTML = `<div class="wrap status">
     <div class="note">Commande <span class="num display" style="font-size:24px">n° ${o.number}</span> · Table ${o.table}</div>
     <div class="display big">${esc(title)}</div>
     <div class="steps">${[1,2,3].map(s => `<div class="${step>=s?'on':''}"></div>`).join('')}</div>
-    ${o.status === 'attente_paiement' ? `<p class="note">Si vous avez déjà payé, la confirmation arrive dans quelques secondes. Sinon, relancez le paiement.</p><button class="primary" id="retry"><span>Payer</span><span>${fmt(o.total)}</span></button>` : ''}
+    ${o.status === 'attente_paiement' && !due ? `<p class="note">Si vous avez déjà payé, la confirmation arrive dans quelques secondes. Sinon, relancez le paiement.</p><button class="primary" id="retry"><span>Payer</span><span>${fmt(o.total)}</span></button>` : ''}
     ${o.status === 'echec' ? `<p>Le paiement a été refusé ou interrompu. Aucune somme n'a été débitée pour cette tentative.</p><button class="primary" id="retry"><span>Réessayer le paiement</span><span>${fmt(o.total)}</span></button>` : ''}
-    ${o.status === 'payee' ? `<p class="note">Paiement validé. Cette page se met à jour toute seule.</p>${o.points > 0 ? `<div class="banner fid" style="margin:8px 0">+${o.points} points ajoutés à votre carte fidélité.</div>` : ''}` : ''}
-    <div style="margin-top:12px">${lines.map(l => `<div class="cline row"><div style="flex:1"><div class="n">${l.qty} × ${esc(l.name)}</div>${l.options?`<div class="o">${esc(l.options)}</div>`:''}</div>${o.status==='payee'?`<span class="pill ${l.status}">${lab[l.status]}</span>`:`<span class="p">${fmt(l.line_total)}</span>`}</div>`).join('')}</div>
+    ${due ? `<div class="banner fid" style="margin:8px 0">Commande envoyée. Vous réglez auprès de votre serveur : ${fmt(o.total)}.</div><p class="note">Cette page se met à jour toute seule.</p>` : ''}
+    ${o.status === 'payee' ? `<p class="note">${o.sent ? 'Commande réglée, merci !' : 'Paiement validé.'} Cette page se met à jour toute seule.</p>${o.points > 0 ? `<div class="banner fid" style="margin:8px 0">+${o.points} points ajoutés à votre carte fidélité.</div>` : ''}` : ''}
+    <div style="margin-top:12px">${lines.map(l => `<div class="cline row"><div style="flex:1"><div class="n">${l.qty} × ${esc(l.name)}</div>${l.options?`<div class="o">${esc(l.options)}</div>`:''}</div>${live?`<span class="pill ${l.status}">${lab[l.status]}</span>`:`<span class="p">${fmt(l.line_total)}</span>`}</div>`).join('')}</div>
     <div class="total"><span>Total</span><span>${fmt(o.total)}</span></div>
-    <button class="secondary" onclick="location.href='?t=${TABLE}'">${o.status==='payee'?'Commander autre chose':'Retour à la carte'}</button>
+    <button class="secondary" onclick="location.href='?t=${TABLE}'">${live?'Commander autre chose':'Retour à la carte'}</button>
   </div>`;
   const r = $('#retry'); if (r) r.onclick = async () => { r.disabled = true; try { await startPayment(o.id); } catch(e) { r.insertAdjacentHTML('afterend', `<div class="err">${esc(e.message)}</div>`); r.disabled = false; } };
   clearTimeout(pollTimer);
-  if (!served && o.status !== 'annulee' && o.status !== 'echec') pollTimer = setTimeout(() => showStatus(id), o.status==='payee' ? 8000 : 3000);
+  if (!(served && o.status === 'payee') && o.status !== 'annulee' && o.status !== 'echec') pollTimer = setTimeout(() => showStatus(id), live ? 8000 : 3000);
 }
 
 /* ---------- Feuilles ---------- */
