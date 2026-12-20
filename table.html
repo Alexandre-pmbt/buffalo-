@@ -228,7 +228,8 @@ function renderMenu(){
   const sections = [...new Set(MENU.categories.map(c => c.section))];
   // Section par défaut : la première qui a un service ouvert côté cuisine, sinon Boissons
   if (!SECTION) SECTION = sections.find(s => s !== 'Boissons' && MENU.categories.some(c => c.section===s && c.open)) || 'Boissons';
-  const cats = MENU.categories.filter(c => c.section === SECTION);
+  // Les rubriques servies en ce moment passent devant celles qui sont fermées (ex. pizzas quand la cuisine est fermée)
+  const cats = MENU.categories.filter(c => c.section === SECTION).map((c, i) => ({ c, i })).sort((x, y) => (y.c.open - x.c.open) || (x.i - y.i)).map(x => x.c);
   $('#app').innerHTML = `
   <nav class="sections"><div class="sec-tabs" role="tablist">${sections.map(s => `<button role="tab" aria-selected="${s===SECTION}" data-sec="${esc(s)}">${esc(s==='Petit-déjeuner'?'Petit-déj':s)}</button>`).join('')}</div>
     <div class="chips">${cats.map(c => `<button data-go="${c.id}">${esc(c.name)}</button>`).join('')}</div></nav>

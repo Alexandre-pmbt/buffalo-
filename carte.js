@@ -2,7 +2,7 @@
 // Pour changer un prix ou un plat, modifier la ligne correspondante.
 // Un plat : [nom, description, prix en F]. Prix null = non affiché. Un tableau de prix = plusieurs formats (voir "cols").
 window.BUFFALO_CARTE = [
-  { id:"manger", label:"À manger", note:"Cuisine ouverte de 11h à 13h30 et de 18h30 à 21h30. Pizzas et boissons à toute heure.", img:"img/burger.webp", groups:[
+  { id:"manger", label:"À manger", note:"Cuisine ouverte de 11h à 13h30 et de 18h30 à 21h30. Pizzas, planche du charcutier, duos charcuterie-fromage et boissons à toute heure.", img:"img/burger.webp", groups:[
     { t:"Apéro & tapas", s:"À grignoter, à partager", items:[
       ["Saucissons","Saucisson local",600],["Frites","Assaisonnement spécial, aïoli ou ketchup",500],["Frites de patates douces","Sauce cheddar ou aïoli",700],
       ["Poutine","Frites, sauce brune, mozzarella",800],["Bruschetta de légumes grillés","Courgette, poivron, aubergine, chèvre et miel",800],["Calamars frits","Sauce aïoli",800],
