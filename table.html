@@ -28,10 +28,13 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 
 header{display:flex;align-items:center;gap:14px;padding:18px 16px 10px;max-width:640px;margin:0 auto}
 header img{width:62px;height:auto}
-header .t{flex:1}
+header .t{flex:1;min-width:0}
 header .t .display{font-size:32px;color:var(--cream)}
 header .t small{display:block;color:var(--muted);font-size:15px;margin-top:2px}
-.tablechip{background:var(--red);color:#fff;border-radius:999px;padding:6px 14px 3px;font-family:Teko;font-size:24px;white-space:nowrap}
+.tablechip{flex:none;background:var(--red);color:#fff;border-radius:999px;padding:6px 14px 3px;font-family:Teko;font-size:24px;white-space:nowrap}
+html,body{max-width:100%;overflow-x:clip}
+@media (max-width:430px){header{gap:10px;padding:14px 12px 8px}header img{width:46px}header .t .display{font-size:24px;line-height:1}header .t small{font-size:13px;line-height:1.2}.tablechip{font-size:20px;padding:5px 10px 2px}}
+@media (max-width:350px){header .t small{display:none}}
 
 .banner{margin:6px 16px 0;max-width:608px;margin-inline:auto;border-radius:10px;padding:10px 14px;font-weight:600}
 .banner.test{background:#3a2a0b;color:#ffd58a;border:1px solid #6b4d13}
@@ -130,7 +133,7 @@ textarea{width:100%;background:var(--card);color:var(--cream);border:1px solid v
 <body>
 <header>
   <img src="logo_on_dark.png" alt="BUFFALO Sports Bar">
-  <div class="t"><div class="display">Commande à table</div><small>Commandez, payez, on vous sert.</small></div>
+  <div class="t"><div class="display">Commande à table</div><small>Commandez depuis votre table.</small></div>
   <div class="tablechip hidden" id="tableChip"></div>
 </header>
 <div id="banners"></div>

@@ -38,6 +38,18 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .tabs button{padding:8px 16px 4px;border-radius:10px;background:var(--card);border:1px solid var(--line);font-family:Teko;font-size:24px;text-transform:uppercase;color:var(--muted)}
 .tabs button.on{background:var(--red);border-color:var(--red);color:#fff}
 .clock{font-family:Teko;font-size:30px}
+/* Téléphone : en-tête compact, onglets sur une ligne qui défile */
+@media (max-width:700px){
+  .top{gap:6px 8px;padding:8px 10px;position:static}
+  .top img,.clock{display:none}
+  .tabs{flex:0 0 100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -10px;padding:0 10px}
+  .tabs::-webkit-scrollbar{display:none}
+  .tabs button{flex:none;font-size:21px;padding:8px 12px 4px;white-space:nowrap}
+  .top .ghost{padding:6px 9px;font-size:14px}
+  .top label.sm{font-size:13px}
+  .dues{grid-template-columns:1fr;padding:10px;gap:10px}
+  .board{padding:10px}
+}
 .sm{font-size:15px;color:var(--muted)}
 .ghost{border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-weight:600}
 .testbar{background:#3a2a0b;color:#ffd58a;padding:8px 16px;font-weight:700;text-align:center}
@@ -129,7 +141,7 @@ input[type=search],input[type=password]{width:100%;background:var(--bg2);border:
   <div class="top">
     <img src="logo_on_dark.png" alt="">
     <div class="tabs" id="tabs">
-      <button data-v="cuisine">Cuisine</button><button data-v="bar">Bar</button><button data-v="tout">Tout</button><button data-v="caisse">Commandes QR<span class="badge" id="dueBadge" hidden></span></button><button data-v="admin">Admin</button>
+      <button data-v="caisse">Commandes QR<span class="badge" id="dueBadge" hidden></span></button><button data-v="cuisine">Cuisine</button><button data-v="bar">Bar</button><button data-v="tout">Tout</button><button data-v="admin">Admin</button>
     </div>
     <a class="ghost" href="plan.html" style="text-decoration:none;color:inherit">Réservations</a><a class="ghost" href="fidelite.html" style="text-decoration:none;color:inherit">Fidélité</a><a class="ghost" href="facture.html" style="text-decoration:none;color:inherit">Factures</a>
     <label class="sm"><input type="checkbox" id="showDone"> Afficher servis</label>
