@@ -2,7 +2,7 @@
 // Pour changer un prix ou un plat, modifier la ligne correspondante.
 // Un plat : [nom, description, prix en F]. Prix null = non affiché. Un tableau de prix = plusieurs formats (voir "cols").
 window.BUFFALO_CARTE = [
-  { id:"manger", label:"À manger", note:"Cuisine ouverte de 11h à 13h30 et de 18h30 à 21h30.", img:"img/burger.webp", groups:[
+  { id:"manger", label:"À manger", note:"Cuisine ouverte de 11h à 13h30 et de 18h30 à 21h30. Pizzas et boissons à toute heure.", img:"img/burger.webp", groups:[
     { t:"Apéro & tapas", s:"À grignoter, à partager", items:[
       ["Saucissons","Saucisson local",600],["Frites","Assaisonnement spécial, aïoli ou ketchup",500],["Frites de patates douces","Sauce cheddar ou aïoli",700],
       ["Poutine","Frites, sauce brune, mozzarella",800],["Bruschetta de légumes grillés","Courgette, poivron, aubergine, chèvre et miel",800],["Calamars frits","Sauce aïoli",800],
@@ -25,7 +25,7 @@ window.BUFFALO_CARTE = [
       ["Le Champion","Steak de bœuf haché, bacon, cheddar, salade, tomate, secret sauce",2400],["Le Double Champion","Double steak de bœuf haché, bacon, cheddar, salade, tomate, secret sauce",2800],
       ["Le Burger veggie","Galette de légumes et pommes de terre, cheddar ou comté, petits pois, oignons, sauce tartare",2400],
       ["Fish burger","Filet de poisson pané, salade, coleslaw, sauce tartare",2400],["Le Double Fish burger","Double filet de poisson pané, salade, coleslaw, sauce tartare",2800] ]},
-    { t:"Les pizzas", s:"Préparées par La Planche à Pizza", items:[
+    { t:"Les pizzas", s:"Préparées par La Planche à Pizza · à toute heure", items:[
       ["Reine","",2500],["Napolitaine","",2500],["3 fromages","",2500],["4 fromages","",2500],
       ["Chorizo","",2500],["Merguez","",2500],["Hawaïenne","",2500],["6 fromages","",2900],
       ["Barbecue","",2900],["Briemissime","",2900],["Buffalo","",2900],["Campagnarde","",2900],
