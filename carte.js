@@ -25,6 +25,13 @@ window.BUFFALO_CARTE = [
       ["Le Champion","Steak de bœuf haché, bacon, cheddar, salade, tomate, secret sauce",2400],["Le Double Champion","Double steak de bœuf haché, bacon, cheddar, salade, tomate, secret sauce",2800],
       ["Le Burger veggie","Galette de légumes et pommes de terre, cheddar ou comté, petits pois, oignons, sauce tartare",2400],
       ["Fish burger","Filet de poisson pané, salade, coleslaw, sauce tartare",2400],["Le Double Fish burger","Double filet de poisson pané, salade, coleslaw, sauce tartare",2800] ]},
+    { t:"Les pizzas", s:"Préparées par La Planche à Pizza", items:[
+      ["Reine","",2500],["Napolitaine","",2500],["3 fromages","",2500],["4 fromages","",2500],
+      ["Chorizo","",2500],["Merguez","",2500],["Hawaïenne","",2500],["6 fromages","",2900],
+      ["Barbecue","",2900],["Briemissime","",2900],["Buffalo","",2900],["Campagnarde","",2900],
+      ["Chèvre","",2900],["Chicken","",2900],["La Planche","",2900],["Poulet curry","",2900],
+      ["Raclette","",2900],["Tartiflette","",2900],["Veggie","",2900],["Crevette","",3600],
+      ["Crevette asperge","",3600],["Crevette curry","",3600],["Fruits de mer","",3600],["Saumon","",3600] ]},
     { t:"Menu enfant", items:[ ["Plat + boisson + dessert","Nuggets de poulet, poisson pané ou cheeseburger, avec 1 boule de glace et un jus de 25 cl ou eau",1400] ]},
     { t:"Les desserts", items:[
       ["Coupe de glace","2 boules, glace ou sorbet",700],["La Brioche BUFFALO","",900],["Tiramisu","Caramel beurre salé, bananes",950],["Mousse au chocolat","",950],["Profiteroles","",950],
